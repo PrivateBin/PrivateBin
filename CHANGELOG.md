@@ -7,6 +7,7 @@
 * ADDED: Optional `modern` template based on the Bootstrap 5 one, use configuration `template = "modern"` to switch to it
 * ADDED: Configuration section `[template_options]` for settings of the selected template, used by the `modern` template for its logo, accent color and an additional stylesheet
 * FIXED: Browser language detection no longer depends on the ICU library, which could pick Simplified instead of Traditional Chinese or skip Corsican, Latin and Lojban (#2078)
+* ADDED: Translations for Vietnamese
 
 ## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)
