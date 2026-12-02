@@ -16,6 +16,7 @@ global.cleanup = function (...args) {
         currentCleanup();
     }
     currentCleanup = global.jsdom(...args);
+    DOMPurify.removeAllHooks();
     delete require.cache[require.resolve('./privatebin')];
     delete require.cache[require.resolve('./legacy')];
     require('./privatebin');
