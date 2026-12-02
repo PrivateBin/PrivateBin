@@ -7,7 +7,7 @@
 * ADDED: Configuration section `[template_options]` for settings of the selected template, used by the `modern` template for its logo, accent color and an additional stylesheet
 * FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
 * FIXED: Browser language detection no longer depends on the ICU library, which could pick Simplified instead of Traditional Chinese or skip Corsican, Latin and Lojban (#2078)
-* FIXED: Source code documents were displayed without syntax highlighting colors, as the stricter sanitization removed the classes these rely on (#2124)
+* FIXED: Source code documents were displayed without syntax highlighting colors, as the stricter sanitization removed the classes these rely on (#2138)
 
 ## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)

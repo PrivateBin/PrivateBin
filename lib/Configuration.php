@@ -122,7 +122,7 @@ class Configuration
             'js/kjua-0.10.0.js'      => 'sha512-BYj4xggowR7QD150VLSTRlzH62YPfhpIM+b/1EUEr7RQpdWAGKulxWnOvjFx1FUlba4m6ihpNYuQab51H6XlYg==',
             'js/legacy.js'           => 'sha512-pRofxsrf5UItjiP22Dcjh3FAcBjF/n7h8U9/W5xqJk17U0N2U1oajhXypq/omo9jhwS1iVGOhWrRepoPeFns+w==',
             'js/prettify.js'         => 'sha512-puO0Ogy++IoA2Pb9IjSxV1n4+kQkKXYAEUtVzfZpQepyDPyXk8hokiYDS7ybMogYlyyEIwMLpZqVhCkARQWLMg==',
-            'js/privatebin.js'       => 'sha512-OYgc5yP4rVYykg+w6H36PS1rujlf4tU3Bnc8V5KII/U20fx6RfrABMLm7H5HNZJW4YiIjFhnoDpf1IXz/3RJdw==',
+            'js/privatebin.js'       => 'sha512-dzOPsdpitZOgGUuPX9in9Z7QZUSTLYZe0AWiKL14gXeRvsRtc6pi5z9OyfcjiMI7fYxR0tMum6xaqWupcP3kHg==',
             'js/purify-3.4.17.js'    => 'sha512-udF2zPdEyVCAxIGeBbeSGFK1Fj5c4eHGi6NqOSsr8M75lGs39POzgUNxO3SFxOg4cHfAoZJgR2EaXdmDi6v6AQ==',
             'js/showdown-2.1.0.js'   => 'sha512-WYXZgkTR0u/Y9SVIA4nTTOih0kXMEd8RRV6MLFdL6YU8ymhR528NLlYQt1nlJQbYz4EW+ZsS0fx1awhiQJme1Q==',
             'js/splitview.js'        => 'sha512-Ml0yACpsYmpgdy5/C6pVSZ0q08T0Zp5llbeC3qdOqKhYRcW/50EG82wZT/k8XB14peLvAdHmq5stjCOxRdUM3g==',

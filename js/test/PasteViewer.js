@@ -63,7 +63,7 @@ describe('PasteViewer', function () {
         it('markdown does not keep classes', function () {
             PrivateBin.PasteViewer.init();
             PrivateBin.PasteViewer.setFormat('markdown');
-            PrivateBin.PasteViewer.setText('**foo** <span class="alert">bar</span>\n\n```\nbaz\n```\n');
+            PrivateBin.PasteViewer.setText('**foo** <span class="alert kwd">bar</span>\n\n```kwd\nbaz\n```\n');
             PrivateBin.PasteViewer.run();
             assert.strictEqual(document.getElementById('plaintext').querySelector('[class]'), null);
         });

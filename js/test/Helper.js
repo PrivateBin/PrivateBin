@@ -208,6 +208,21 @@ describe('Helper', function () {
             ));
         });
 
+        it('strips highlighter classes in strict mode', function () {
+            const clean = globalThis.cleanup();
+            document.body.innerHTML = '<div id="foo"></div>';
+            const e = document.getElementById('foo');
+            e.innerHTML = '<ol class="linenums"><li class="L0"><span class="kwd">foo</span></li></ol>' +
+                '<a href="mailto:user@example.com" class="kwd">bar</a>';
+            PrivateBin.Helper.urls2links(e);
+            const result = e.innerHTML;
+            clean();
+            assert.strictEqual(
+                result,
+                'foo<a href="mailto:user@example.com" target="_blank" rel="nofollow noopener noreferrer">bar</a>'
+            );
+        });
+
         describe('with syntax highlighter output', function () {
             function urls2linksNonStrict(html) {
                 const clean = globalThis.cleanup();
@@ -221,8 +236,13 @@ describe('Helper', function () {
             }
 
             it('keeps its lists, spans and classes', function () {
-                const html = '<ol class="linenums"><li class="L0"><span class="kwd">function</span>' +
-                    '<span class="pln"> foo</span></li><li class="L9"><span class="com">// bar</span></li></ol>';
+                const lineItems = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9']
+                    .map(c => '<li class="' + c + '">' + c + '</li>')
+                    .join('');
+                const tokenSpans = ['atn', 'atv', 'com', 'dec', 'kwd', 'lit', 'nocode', 'pln', 'pun', 'src', 'str', 'tag', 'typ']
+                    .map(c => '<span class="' + c + '">' + c + '</span>')
+                    .join('');
+                const html = '<ol class="linenums">' + lineItems + '<li>' + tokenSpans + '</li></ol>';
                 assert.strictEqual(urls2linksNonStrict(html), html);
             });
 
@@ -237,6 +257,21 @@ describe('Helper', function () {
                 assert.strictEqual(
                     urls2linksNonStrict('<span class="kwd alert position-fixed L10 Xkwd">foo</span>'),
                     '<span class="kwd">foo</span>'
+                );
+                assert.strictEqual(
+                    urls2linksNonStrict('<span class="alert position-fixed">foo</span>'),
+                    '<span>foo</span>'
+                );
+                assert.strictEqual(
+                    urls2linksNonStrict(
+                        '<ol class="linenums kwd L0 alert"><li class="L0 linenums kwd alert">' +
+                        '<span class="kwd linenums L0 alert">foo</span></li></ol>'
+                    ),
+                    '<ol class="linenums"><li class="L0"><span class="kwd">foo</span></li></ol>'
+                );
+                assert.strictEqual(
+                    urls2linksNonStrict('<a href="mailto:user@example.com" class="kwd linenums L0 alert">foo</a>'),
+                    '<a href="mailto:user@example.com" target="_blank" rel="nofollow noopener noreferrer">foo</a>'
                 );
             });
 
