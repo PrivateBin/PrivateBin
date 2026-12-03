@@ -73,3 +73,4 @@
 * babiloof - Swedish
 * Ali Fani - Persian
 * Peter Dave Hello - Chinese (Traditional)
+* anhkhoakz - Vietnamese
