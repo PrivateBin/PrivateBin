@@ -128,6 +128,40 @@ to your PrivateBin installation.
 More details can be found in the
 [configuration documentation](https://github.com/PrivateBin/PrivateBin/wiki/Configuration).
 
+### Custom logo, icons and styles
+
+The directory `custom/` in the web root, next to `index.php`, holds optional
+files that replace the logo and icons or add a stylesheet. PrivateBin never
+ships files into it except its README, so these files survive updates. Each
+file is used if it exists, a missing file keeps the default:
+
+- `custom/logo.svg` or `custom/logo.png`: logo in the top bar of all templates
+  (the SVG is used if both exist)
+- `custom/favicon.svg`, `custom/favicon.ico`, `custom/favicon-32x32.png`:
+  favicons; as soon as one of them exists, the default favicons are no longer
+  linked
+- `custom/apple-touch-icon.png`: icon for home screens and the preview image of
+  shared links, 180×180 pixels
+- `custom/custom.css`: loaded after the stylesheets of the template
+
+Only these file names are checked, the directory is not listed. The files are
+served from the same origin, so the default Content Security Policy allows
+them. Settings in `[template_options]` win over the files: with the `modern`
+template, `logo` replaces `custom/logo.*` and `stylesheet` replaces
+`custom/custom.css`. The icons listed in `manifest.json` stay the default ones.
+
+If you changed the `PATH` in `index.php`, `custom/` still belongs into the
+directory of `index.php`, as browsers need to load the files.
+
+With the official container images the web root is `/var/www`, so mount your
+directory there, read-only:
+
+```console
+docker run -d --restart="always" --read-only -p 8080:8080 \
+    -v ./custom:/var/www/custom:ro -v privatebin-data:/srv/data \
+    privatebin/nginx-fpm-alpine
+```
+
 ## Advanced installation
 
 ### Web server configuration

@@ -1,6 +1,7 @@
 # PrivateBin version history
 
 ## 2.1.2 (not yet released)
+* ADDED: Optional files in the directory `custom/` of the web root replace the logo, favicons and home screen icon and add a stylesheet in all templates, without changes to the configuration or the templates (#2161)
 * ADDED: Optional `splitview` template with the editor on top, a file drop area below and the options in a full-height side pane
 * ADDED: Buttons with the class `generate-password` fill the password field next to them with a random 20 character password, available to all templates; the `bootstrap5` and `splitview` templates have one
 * FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
