@@ -207,6 +207,60 @@ describe('Helper', function () {
                 }
             ));
         });
+
+        it('links URLs containing balanced parentheses', function () {
+            [
+                'https://en.wikipedia.org/wiki/Foo_(bar)',
+                'https://example.com/a(b)c(d)e#f'
+            ].forEach(function (url) {
+                const clean = globalThis.cleanup();
+                document.body.innerHTML = '<div id="foo"></div>';
+                const e = document.getElementById('foo');
+                e.textContent = 'See ' + url + ' here.';
+                PrivateBin.Helper.urls2links(e);
+                const link = e.querySelector('a');
+                assert.strictEqual(link.getAttribute('href'), url);
+                assert.strictEqual(link.textContent, url);
+                clean();
+            });
+        });
+        it('keeps an unmatched closing parenthesis outside the link', function () {
+            const clean = globalThis.cleanup();
+            document.body.innerHTML = '<div id="foo"></div>';
+            const e = document.getElementById('foo');
+            e.textContent = 'See (https://example.com/paren) here.';
+            PrivateBin.Helper.urls2links(e);
+            const link = e.querySelector('a');
+            assert.strictEqual(link.getAttribute('href'), 'https://example.com/paren');
+            clean();
+        });
+        it('stops the link at an unbalanced opening parenthesis', function () {
+            const clean = globalThis.cleanup();
+            document.body.innerHTML = '<div id="foo"></div>';
+            const e = document.getElementById('foo');
+            e.textContent = 'See https://example.com/abc(def here.';
+            PrivateBin.Helper.urls2links(e);
+            const link = e.querySelector('a');
+            assert.strictEqual(link.getAttribute('href'), 'https://example.com/abc');
+            clean();
+        });
+        it('links URLs with colons: ports, userinfo and magnet URNs', function () {
+            [
+                'https://example.com:8800/zero/?6f09182b8ea51997#WtLEUO5Epj9UHAV9JFs+6pUQZp13TuspAUjnF+iM+dM=',
+                'http://user:example.com@localhost:8800/zero/?6f09182b8ea51997#WtLEUO5Epj9UHAV9JFs+6pUQZp13TuspAUjnF+iM+dM=',
+                'magnet:?xt.1=urn:sha1:YNCKHTQCWBTRNJIV4WNAE52SJUQCZO5C&xt.2=urn:sha1:TXGCZQTH26NL6OUQAJJPFALHG2LTGBC7'
+            ].forEach(function (url) {
+                const clean = globalThis.cleanup();
+                document.body.innerHTML = '<div id="foo"></div>';
+                const e = document.getElementById('foo');
+                e.textContent = 'See ' + url + ' here.';
+                PrivateBin.Helper.urls2links(e);
+                const link = e.querySelector('a');
+                assert.strictEqual(link.getAttribute('href'), url);
+                assert.strictEqual(link.textContent, url);
+                clean();
+            });
+        });
     });
 
     describe('sprintf', function () {

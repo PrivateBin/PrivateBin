@@ -475,7 +475,8 @@ window.PrivateBin = (function () {
             const raw = element.innerHTML;
             element.innerHTML = DOMPurify.sanitize(
                 raw.replace(
-                    /(((https?|ftp):\/\/[\w?!=&.\/;#@~%+*-]+(?![\w\s?!&.\/;#~%"=-]>))|((magnet):[\w?=&.\/;#@~%+*-]+))/ig,
+                    // eslint-disable-next-line security/detect-unsafe-regex -- nested quantifiers are safe here: every repetition of the group construct requires a literal "(", so the match is deterministic
+                    /(((https?|ftp):\/\/[\w?!=&.\/;:#@~%+*-]+(?:\([\w?!=&.\/;:#@~%+*-]*\)[\w?!=&.\/;:#@~%+*-]*)*(?![\w\s?!&.\/;#~%"=-]>))|((magnet):[\w?=&.\/;:#@~%+*-]+(?:\([\w?=&.\/;:#@~%+*-]*\)[\w?=&.\/;:#@~%+*-]*)*))/ig,
                     '<a href="$1">$1</a>'
                 ),
                 strict ? purifyHtmlConfigStrictSubset : purifyHtmlConfig
