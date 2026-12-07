@@ -8,6 +8,7 @@
 * CHANGED: Upgrading libraries to: zlib 1.4.0
 * FIXED: Browser language detection no longer depends on the ICU library, which could pick Simplified instead of Traditional Chinese or skip Corsican, Latin and Lojban (#2078)
 * FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
+* ADDED: Translations for Vietnamese
 
 ## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)
