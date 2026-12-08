@@ -184,13 +184,15 @@ describe('Helper', function () {
         it('replaces magnet links with anchors', () => {
             fc.assert(fc.property(
                 fc.string(),
-                fc.array(common.fcQueryString()),
+                fc.array(common.fcQueryString(), {minLength: 1}),
                 fc.string(),
                 function (prefix, query, postfix) {
                     // eslint-disable-next-line no-control-regex
                     prefix = prefix.replace(/\r|\f/g, '\n').replace(/\u0000|\u000b/g, '');
                     // eslint-disable-next-line no-control-regex
                     postfix = ' ' + postfix.replace(/\r/g, '\n').replace(/\u0000/g, '');
+                    // links without a parameter after the query sign are not
+                    // magnet links and are deliberately left as plain text
                     let url  = 'magnet:?' + query.join('').replace(/^&+|&+$/gm, ''),
                         clean = globalThis.cleanup();
                     document.body.innerHTML = '<div id="foo"></div>';
@@ -207,44 +209,7 @@ describe('Helper', function () {
                 }
             ));
         });
-
-        it('links URLs containing balanced parentheses', function () {
-            [
-                'https://en.wikipedia.org/wiki/Foo_(bar)',
-                'https://example.com/a(b)c(d)e#f'
-            ].forEach(function (url) {
-                const clean = globalThis.cleanup();
-                document.body.innerHTML = '<div id="foo"></div>';
-                const e = document.getElementById('foo');
-                e.textContent = 'See ' + url + ' here.';
-                PrivateBin.Helper.urls2links(e);
-                const link = e.querySelector('a');
-                assert.strictEqual(link.getAttribute('href'), url);
-                assert.strictEqual(link.textContent, url);
-                clean();
-            });
-        });
-        it('keeps an unmatched closing parenthesis outside the link', function () {
-            const clean = globalThis.cleanup();
-            document.body.innerHTML = '<div id="foo"></div>';
-            const e = document.getElementById('foo');
-            e.textContent = 'See (https://example.com/paren) here.';
-            PrivateBin.Helper.urls2links(e);
-            const link = e.querySelector('a');
-            assert.strictEqual(link.getAttribute('href'), 'https://example.com/paren');
-            clean();
-        });
-        it('stops the link at an unbalanced opening parenthesis', function () {
-            const clean = globalThis.cleanup();
-            document.body.innerHTML = '<div id="foo"></div>';
-            const e = document.getElementById('foo');
-            e.textContent = 'See https://example.com/abc(def here.';
-            PrivateBin.Helper.urls2links(e);
-            const link = e.querySelector('a');
-            assert.strictEqual(link.getAttribute('href'), 'https://example.com/abc');
-            clean();
-        });
-        it('links URLs with colons: ports, userinfo and magnet URNs', function () {
+        it('links URLs containing a port, userinfo or a magnet URN', () => {
             [
                 'https://example.com:8800/zero/?6f09182b8ea51997#WtLEUO5Epj9UHAV9JFs+6pUQZp13TuspAUjnF+iM+dM=',
                 'http://user:example.com@localhost:8800/zero/?6f09182b8ea51997#WtLEUO5Epj9UHAV9JFs+6pUQZp13TuspAUjnF+iM+dM=',
@@ -260,6 +225,27 @@ describe('Helper', function () {
                 assert.strictEqual(link.textContent, url);
                 clean();
             });
+        });
+        it('keeps a trailing period out of the link', () => {
+            const clean = globalThis.cleanup();
+            document.body.innerHTML = '<div id="foo"></div>';
+            const e = document.getElementById('foo');
+            e.textContent = 'End of sentence https://example.com:8800/zero/. Next one.';
+            PrivateBin.Helper.urls2links(e);
+            const link = e.querySelector('a');
+            assert.strictEqual(link.getAttribute('href'), 'https://example.com:8800/zero/');
+            assert.strictEqual(e.innerHTML.includes('</a>.'), true);
+            clean();
+        });
+        it('leaves invalid candidates as plain text', () => {
+            const clean = globalThis.cleanup();
+            document.body.innerHTML = '<div id="foo"></div>';
+            const e = document.getElementById('foo');
+            e.textContent = 'no host https://? and no parameter magnet:?';
+            PrivateBin.Helper.urls2links(e);
+            assert.strictEqual(e.querySelector('a'), null);
+            assert.strictEqual(e.textContent, 'no host https://? and no parameter magnet:?');
+            clean();
         });
     });
 

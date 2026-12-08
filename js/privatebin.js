@@ -457,6 +457,27 @@ window.PrivateBin = (function () {
         };
 
         /**
+         * check whether a string is a linkable URL.
+         *
+         * http(s) and ftp URLs are handed to URL.canParse(), which accepts
+         * ports, userinfo and IPv6 hosts, but rejects stray punctuation.
+         * magnet links have no authority, so they are checked by testing
+         * that at least one character follows the query sign.
+         *
+         * @name   Helper.isLinkableUrl
+         * @private
+         * @function
+         * @param  {String} url
+         * @return {Boolean}
+         */
+        function isLinkableUrl(url) {
+            if (url.startsWith('magnet:')) {
+                return /^magnet:\?\S/i.test(url);
+            }
+            return URL.canParse(url);
+        }
+
+        /**
          * convert URLs to clickable links in the provided element.
          *
          * URLs to handle:
@@ -466,19 +487,39 @@ window.PrivateBin = (function () {
          *     http://user:example.com@localhost:8800/zero/?6f09182b8ea51997#WtLEUO5Epj9UHAV9JFs+6pUQZp13TuspAUjnF+iM+dM=
          * </pre>
          *
+         * The regexp only gathers URL candidates, including ones with a port,
+         * userinfo or a magnet URN, all of which contain a colon. Whatever it
+         * catches is validated by isLinkableUrl() before it is turned into a
+         * link, so false positives stay plain text. A trailing period is kept
+         * out of the link, matching how GitHub renders a URL at the end of a
+         * sentence, unless it belongs to the query or fragment of the URL.
+         *
          * @name   Helper.urls2links
          * @function
          * @param  {HTMLElement} element
          * @param  {Boolean} strict - optional
          */
         me.urls2links = function (element, strict = true) {
+            const candidateRegExp = /(((https?|ftp):\/\/|magnet:)[\w?!=&.\/;:#@~%+*-]+)/ig;
             const raw = element.innerHTML;
             element.innerHTML = DOMPurify.sanitize(
-                raw.replace(
-                    // eslint-disable-next-line security/detect-unsafe-regex -- nested quantifiers are safe here: every repetition of the group construct requires a literal "(", so the match is deterministic
-                    /(((https?|ftp):\/\/[\w?!=&.\/;:#@~%+*-]+(?:\([\w?!=&.\/;:#@~%+*-]*\)[\w?!=&.\/;:#@~%+*-]*)*(?![\w\s?!&.\/;#~%"=-]>))|((magnet):[\w?=&.\/;:#@~%+*-]+(?:\([\w?=&.\/;:#@~%+*-]*\)[\w?=&.\/;:#@~%+*-]*)*))/ig,
-                    '<a href="$1">$1</a>'
-                ),
+                raw.replace(candidateRegExp, function (match) {
+                    // a period ending a sentence is not part of the URL, unless it
+                    // belongs to its query or fragment — there it is significant
+                    let period = '';
+                    if (
+                        match.endsWith('.') &&
+                        !match.startsWith('magnet:') &&
+                        match.search(/[?#].*\.$/) === -1
+                    ) {
+                        period = '.';
+                        match = match.slice(0, -1);
+                    }
+                    if (!isLinkableUrl(match)) {
+                        return match + period;
+                    }
+                    return '<a href="' + match + '">' + match + '</a>' + period;
+                }),
                 strict ? purifyHtmlConfigStrictSubset : purifyHtmlConfig
             );
             element.querySelectorAll('a').forEach(function (link) {
