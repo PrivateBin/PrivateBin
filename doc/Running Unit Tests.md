@@ -43,20 +43,23 @@ Example for Debian and Ubuntu:
 $ sudo apt install phpunit php-gd php-sqlite3 php-xdebug
 ```
 
-Because the unit tests depend on this, you also need to install the optional. Otherwise they won't run:
-```console
-composer require google/cloud-storage
-```
-
-If you do this and want to develop further, please go into `.gitignore` and adjust it to ignore the whole
-vendor directory. Otherwise your `git status` will be filled with lot's of unrelated PHP files.
-
 To run the tests, change into the `tst` directory and run phpunit:
 
 ```console
 $ cd PrivateBin/tst
 $ phpunit
 ```
+
+The Google Cloud Storage tests are skipped automatically when the optional
+`google/cloud-storage` package is not installed. To include Google Cloud Storage
+backend coverage, install it via Composer:
+
+```console
+$ composer require google/cloud-storage
+```
+
+If you do this and want to develop further, please go into `.gitignore` and adjust it to ignore the whole
+vendor directory. Otherwise your `git status` will be filled with lots of unrelated PHP files.
 
 Additionally there is the `ConfigurationTestGenerator`. Based on the
 configurations defined in its constructor, it generates the unit test file
