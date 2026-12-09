@@ -56,6 +56,8 @@ templateselection = false
 availabletemplates[] = "bootstrap5"
 availabletemplates[] = "splitview"
 availabletemplates[] = "modern"
+availabletemplates[] = "mono"
+availabletemplates[] = "mono-sidebar"
 
 ; set the template your installs defaults to, defaults to "bootstrap5" (tpl/bootstrap5.php)
 ; previews at:
@@ -150,6 +152,15 @@ languageselection = false
 ; additional stylesheet to customize the template, as a path on this server,
 ; loaded after the ones of the template, e.g. to override its CSS variables
 ; stylesheet = "css/custom/brand.css"
+;
+; The "mono" and "mono-sidebar" templates support:
+; [template_options]
+; visible borders on all controls and separators, labels in full text colour
+; and a clear focus outline: "normal" (default) / "high"
+; contrast = "high"
+; footer with the description of PrivateBin or only the name of the instance:
+; "full" (default) / "name"
+; footer = "name"
 
 [expire]
 ; expire value that is selected per default

@@ -240,5 +240,6 @@
     "Attachments": "Tệp đính kèm",
     "Drag & drop files here, paste an image, or click to browse": "Kéo thả tệp vào đây, dán hình ảnh hoặc nhấp để chọn tệp",
     "This file is empty (0 bytes). If it should have content, add it with click-to-browse instead.": "Tệp này đang trống (0 byte). Nếu tệp cần có nội dung, hãy nhấp vào đây để chọn và tải tệp lên.",
-    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "Không thể đọc tệp: %s. Trình duyệt không cấp quyền truy cập vào (các) tệp được kéo thả. Hãy nhấp vào đây để chọn tệp qua hộp thoại."
+    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "Không thể đọc tệp: %s. Trình duyệt không cấp quyền truy cập vào (các) tệp được kéo thả. Hãy nhấp vào đây để chọn tệp qua hộp thoại.",
+    "Tab key as character": "Phím Tab là ký tự"
 }
