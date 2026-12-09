@@ -690,6 +690,21 @@ kbd {
 	font-weight: 600;
 }
 
+#plaintext h4 {
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+#plaintext h5 {
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+#plaintext h6 {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
 #plaintext pre {
 	background: var(--bs-tertiary-bg);
 	box-shadow: none;
