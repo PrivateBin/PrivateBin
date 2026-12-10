@@ -335,594 +335,596 @@ class Helper
     }
 }
 
-/**
- * Class BucketStub stubs a GCS bucket.
- */
-class BucketStub extends Bucket
-{
-    public $_objects;
-    private $_name;
-    private $_info;
-    private $_connection;
-    private $_client;
-
-    public function __construct(ConnectionInterface $connection, $name, array $info = [], $client = null)
+if (class_exists(StorageClient::class)) {
+    /**
+     * Class BucketStub stubs a GCS bucket.
+     */
+    class BucketStub extends Bucket
     {
-        $this->_name = $name;
-        $this->_info = $info;
-        $this->_connection = $connection;
-        $this->_objects = [];
-        $this->_client = $client;
-    }
+        public $_objects;
+        private $_name;
+        private $_info;
+        private $_connection;
+        private $_client;
 
-    public function acl()
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function __construct(ConnectionInterface $connection, $name, array $info = [], $client = null)
+        {
+            $this->_name = $name;
+            $this->_info = $info;
+            $this->_connection = $connection;
+            $this->_objects = [];
+            $this->_client = $client;
+        }
 
-    public function defaultAcl()
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function exists(array $options = [])
-    {
-        return true;
-    }
-
-    public function upload($data, array $options = [])
-    {
-        if (!is_string($data) || !array_key_exists('name', $options)) {
+        public function acl()
+        {
             throw new BadMethodCallException('not supported by this stub');
         }
 
-        $name = $options['name'];
-        $generation = '1';
-        $o = new StorageObjectStub($this->_connection, $name, $this, $generation, $options);
-        $this->_objects[$options['name']] = $o;
-        $o->setData($data);
-    }
+        public function defaultAcl()
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function uploadAsync($data, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function exists(array $options = [])
+        {
+            return true;
+        }
 
-    public function getResumableUploader($data, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getStreamableUploader($data, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function object($name, array $options = [])
-    {
-        return $this->_objects[$name] ?? new StorageObjectStub($this->_connection, $name, $this, null, $options);
-    }
-
-    public function objects(array $options = [])
-    {
-        $prefix = $options['prefix'] ?? '';
-
-        return new CallbackFilterIterator(
-            new ArrayIterator($this->_objects),
-            function ($current, $key, $iterator) use ($prefix) {
-                return substr($key, 0, strlen($prefix)) === $prefix;
+        public function upload($data, array $options = [])
+        {
+            if (!is_string($data) || !array_key_exists('name', $options)) {
+                throw new BadMethodCallException('not supported by this stub');
             }
-        );
-    }
 
-    public function createNotification($topic, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+            $name = $options['name'];
+            $generation = '1';
+            $o = new StorageObjectStub($this->_connection, $name, $this, $generation, $options);
+            $this->_objects[$options['name']] = $o;
+            $o->setData($data);
+        }
 
-    public function notification($id)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function uploadAsync($data, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function notifications(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function getResumableUploader($data, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function delete(array $options = [])
-    {
-        $this->_client->deleteBucket($this->_name);
-    }
+        public function getStreamableUploader($data, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function update(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function object($name, array $options = [])
+        {
+            return $this->_objects[$name] ?? new StorageObjectStub($this->_connection, $name, $this, null, $options);
+        }
 
-    public function compose(array $sourceObjects, $name, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function objects(array $options = [])
+        {
+            $prefix = $options['prefix'] ?? '';
 
-    public function info(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+            return new CallbackFilterIterator(
+                new ArrayIterator($this->_objects),
+                function ($current, $key, $iterator) use ($prefix) {
+                    return substr($key, 0, strlen($prefix)) === $prefix;
+                }
+            );
+        }
 
-    public function reload(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function createNotification($topic, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function name()
-    {
-        return $this->_name;
-    }
+        public function notification($id)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public static function lifecycle(array $lifecycle = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function notifications(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function currentLifecycle(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function delete(array $options = [])
+        {
+            $this->_client->deleteBucket($this->_name);
+        }
 
-    public function isWritable($file = null)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function update(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function iam()
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function compose(array $sourceObjects, $name, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function lockRetentionPolicy(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function info(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function signedUrl($expires, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function reload(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function generateSignedPostPolicyV4($objectName, $expires, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-}
+        public function name()
+        {
+            return $this->_name;
+        }
 
-/**
- * Class StorageObjectStub stubs a GCS storage object.
- */
-class StorageObjectStub extends StorageObject
-{
-    private $_name;
-    private $_data;
-    private $_info;
-    private $_bucket;
-    private $_generation;
-    private $_exists = false;
-    private $_connection;
+        public static function lifecycle(array $lifecycle = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function __construct(ConnectionInterface $connection, $name, $bucket, $generation = null, array $info = [], $encryptionKey = null, $encryptionKeySHA256 = null)
-    {
-        $this->_name = $name;
-        $this->_bucket = $bucket;
-        $this->_generation = $generation;
-        $this->_info = $info;
-        $this->_connection = $connection;
-        $timeCreated = new DateTime();
-        $this->_info['metadata']['timeCreated'] = $timeCreated->format('Y-m-d\TH:i:s.u\Z');
-    }
+        public function currentLifecycle(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function acl()
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function isWritable($file = null)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function exists(array $options = [])
-    {
-        return array_key_exists($this->_name, $this->_bucket->_objects);
-    }
+        public function iam()
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    /**
-     * @throws NotFoundException
-     */
-    public function delete(array $options = [])
-    {
-        if (array_key_exists($this->_name, $this->_bucket->_objects)) {
-            unset($this->_bucket->_objects[$this->_name]);
-        } else {
-            throw new NotFoundException('key ' . $this->_name . ' not found.');
+        public function lockRetentionPolicy(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function signedUrl($expires, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function generateSignedPostPolicyV4($objectName, $expires, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
         }
     }
 
     /**
-     * @throws NotFoundException
+     * Class StorageObjectStub stubs a GCS storage object.
      */
-    public function update(array $metadata, array $options = [])
+    class StorageObjectStub extends StorageObject
     {
-        if (!$this->_exists) {
-            throw new NotFoundException('key ' . $this->_name . ' not found.');
+        private $_name;
+        private $_data;
+        private $_info;
+        private $_bucket;
+        private $_generation;
+        private $_exists = false;
+        private $_connection;
+
+        public function __construct(ConnectionInterface $connection, $name, $bucket, $generation = null, array $info = [], $encryptionKey = null, $encryptionKeySHA256 = null)
+        {
+            $this->_name = $name;
+            $this->_bucket = $bucket;
+            $this->_generation = $generation;
+            $this->_info = $info;
+            $this->_connection = $connection;
+            $timeCreated = new DateTime();
+            $this->_info['metadata']['timeCreated'] = $timeCreated->format('Y-m-d\TH:i:s.u\Z');
         }
-        $this->_info = $metadata;
-    }
 
-    public function copy($destination, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function acl()
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
 
-    public function rewrite($destination, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
+        public function exists(array $options = [])
+        {
+            return array_key_exists($this->_name, $this->_bucket->_objects);
+        }
 
-    public function rename($name, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
+        /**
+         * @throws NotFoundException
+         */
+        public function delete(array $options = [])
+        {
+            if (array_key_exists($this->_name, $this->_bucket->_objects)) {
+                unset($this->_bucket->_objects[$this->_name]);
+            } else {
+                throw new NotFoundException('key ' . $this->_name . ' not found.');
+            }
+        }
+
+        /**
+         * @throws NotFoundException
+         */
+        public function update(array $metadata, array $options = [])
+        {
+            if (!$this->_exists) {
+                throw new NotFoundException('key ' . $this->_name . ' not found.');
+            }
+            $this->_info = $metadata;
+        }
+
+        public function copy($destination, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function rewrite($destination, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function rename($name, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        /**
+         * @throws NotFoundException
+         */
+        public function downloadAsString(array $options = [])
+        {
+            if (!$this->_exists) {
+                throw new NotFoundException('key ' . $this->_name . ' not found.');
+            }
+            return $this->_data;
+        }
+
+        public function downloadToFile($path, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function downloadAsStream(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function downloadAsStreamAsync(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function signedUrl($expires, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function signedUploadUrl($expires, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function beginSignedUploadSession(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function info(array $options = [])
+        {
+            return $this->_info['metadata'] ?? [];
+        }
+
+        public function reload(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function name()
+        {
+            return $this->_name;
+        }
+
+        public function identity()
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function gcsUri()
+        {
+            return sprintf(
+                'gs://%s/%s',
+                $this->_bucket->name(),
+                $this->_name
+            );
+        }
+
+        public function setData($data)
+        {
+            $this->_data = $data;
+            $this->_exists = true;
+        }
     }
 
     /**
-     * @throws NotFoundException
+     * Class ConnectionInterfaceStub required for the stubs.
      */
-    public function downloadAsString(array $options = [])
+    class ConnectionInterfaceStub implements ConnectionInterface
     {
-        if (!$this->_exists) {
-            throw new NotFoundException('key ' . $this->_name . ' not found.');
+        public function deleteAcl(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
         }
-        return $this->_data;
-    }
 
-    public function downloadToFile($path, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function downloadAsStream(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function downloadAsStreamAsync(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function signedUrl($expires, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function signedUploadUrl($expires, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function beginSignedUploadSession(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function info(array $options = [])
-    {
-        return $this->_info['metadata'] ?? [];
-    }
-
-    public function reload(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function name()
-    {
-        return $this->_name;
-    }
-
-    public function identity()
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function gcsUri()
-    {
-        return sprintf(
-            'gs://%s/%s',
-            $this->_bucket->name(),
-            $this->_name
-        );
-    }
-
-    public function setData($data)
-    {
-        $this->_data = $data;
-        $this->_exists = true;
-    }
-}
-
-/**
- * Class ConnectionInterfaceStub required for the stubs.
- */
-class ConnectionInterfaceStub implements ConnectionInterface
-{
-    public function deleteAcl(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getAcl(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function listAcl(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function insertAcl(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function patchAcl(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function deleteBucket(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function restoreBucket(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getBucket(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function listBuckets(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function insertBucket(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getBucketIamPolicy(array $args)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function setBucketIamPolicy(array $args)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function testBucketIamPermissions(array $args)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function patchBucket(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function deleteObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function restoreObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function copyObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function rewriteObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function moveObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function composeObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function headObject(array $args = []): array
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function listObjects(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function patchObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function downloadObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function insertObject(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getNotification(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function deleteNotification(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function insertNotification(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function listNotifications(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getServiceAccount(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function lockRetentionPolicy(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function createHmacKey(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function deleteHmacKey(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getHmacKey(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function updateHmacKey(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function listHmacKeys(array $args = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-}
-
-/**
- * Class StorageClientStub provides a limited stub for performing the unit test
- */
-class StorageClientStub extends StorageClient
-{
-    private $_config = null;
-    private $_connection = null;
-    private static $_buckets = [];
-
-    public function __construct(array $config = [])
-    {
-        $this->_config = $config;
-        $this->_connection = new ConnectionInterfaceStub();
-    }
-
-    public function bucket($name, $userProject = false, array $config = [])
-    {
-        if (!array_key_exists($name, self::$_buckets)) {
-            self::$_buckets[$name] = new BucketStub($this->_connection, $name, [], $this);
+        public function getAcl(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
         }
-        return self::$_buckets[$name];
+
+        public function listAcl(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function insertAcl(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function patchAcl(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function deleteBucket(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function restoreBucket(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getBucket(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function listBuckets(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function insertBucket(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getBucketIamPolicy(array $args)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function setBucketIamPolicy(array $args)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function testBucketIamPermissions(array $args)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function patchBucket(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function deleteObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function restoreObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function copyObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function rewriteObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function moveObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function composeObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function headObject(array $args = []): array
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function listObjects(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function patchObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function downloadObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function insertObject(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getNotification(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function deleteNotification(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function insertNotification(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function listNotifications(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getServiceAccount(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function lockRetentionPolicy(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function createHmacKey(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function deleteHmacKey(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getHmacKey(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function updateHmacKey(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function listHmacKeys(array $args = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
     }
 
     /**
-     * @throws \Google\Cloud\Core\Exception\NotFoundException
+     * Class StorageClientStub provides a limited stub for performing the unit test
      */
-    public function deleteBucket($name)
+    class StorageClientStub extends StorageClient
     {
-        if (array_key_exists($name, self::$_buckets)) {
-            unset(self::$_buckets[$name]);
-        } else {
-            throw new NotFoundException();
+        private $_config = null;
+        private $_connection = null;
+        private static $_buckets = [];
+
+        public function __construct(array $config = [])
+        {
+            $this->_config = $config;
+            $this->_connection = new ConnectionInterfaceStub();
         }
-    }
 
-    public function buckets(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function registerStreamWrapper($protocol = null)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function unregisterStreamWrapper($protocol = null)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function signedUrlUploader($uri, $data, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function timestamp(\DateTimeInterface $timestamp, $nanoSeconds = null)
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function getServiceAccount(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function hmacKeys(array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function hmacKey($accessId, $projectId = null, array $metadata = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function createHmacKey($serviceAccountEmail, array $options = [])
-    {
-        throw new BadMethodCallException('not supported by this stub');
-    }
-
-    public function createBucket($name, array $options = [])
-    {
-        if (array_key_exists($name, self::$_buckets)) {
-            throw new BadRequestException('already exists');
+        public function bucket($name, $userProject = false, array $config = [])
+        {
+            if (!array_key_exists($name, self::$_buckets)) {
+                self::$_buckets[$name] = new BucketStub($this->_connection, $name, [], $this);
+            }
+            return self::$_buckets[$name];
         }
-        $b = new BucketStub($this->_connection, $name, [], $this);
-        self::$_buckets[$name] = $b;
-        return $b;
+
+        /**
+         * @throws \Google\Cloud\Core\Exception\NotFoundException
+         */
+        public function deleteBucket($name)
+        {
+            if (array_key_exists($name, self::$_buckets)) {
+                unset(self::$_buckets[$name]);
+            } else {
+                throw new NotFoundException();
+            }
+        }
+
+        public function buckets(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function registerStreamWrapper($protocol = null)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function unregisterStreamWrapper($protocol = null)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function signedUrlUploader($uri, $data, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function timestamp(\DateTimeInterface $timestamp, $nanoSeconds = null)
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function getServiceAccount(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function hmacKeys(array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function hmacKey($accessId, $projectId = null, array $metadata = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function createHmacKey($serviceAccountEmail, array $options = [])
+        {
+            throw new BadMethodCallException('not supported by this stub');
+        }
+
+        public function createBucket($name, array $options = [])
+        {
+            if (array_key_exists($name, self::$_buckets)) {
+                throw new BadRequestException('already exists');
+            }
+            $b = new BucketStub($this->_connection, $name, [], $this);
+            self::$_buckets[$name] = $b;
+            return $b;
+        }
     }
 }

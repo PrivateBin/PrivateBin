@@ -105,6 +105,12 @@ jobs:
     - name: Setup PHPunit
       run: composer install -n
 
+    # the Google Cloud Storage SDK is optional, its tests must skip cleanly without it
+    - name: Run unit tests without Google Cloud Storage
+      if: matrix.php-versions == '7.4'
+      run: ../vendor/bin/phpunit --no-coverage
+      working-directory: tst
+
     - name: Install Google Cloud Storage
       run: composer require google/cloud-storage
 

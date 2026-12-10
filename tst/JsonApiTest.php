@@ -12,9 +12,17 @@ class JsonApiTest extends TestCase
 
     protected $_path;
 
+    protected $_errorLog;
+
     public function setUp(): void
     {
         /* Setup Routine */
+        // The proxy failure tests run in a separate process, where PHPUnit
+        // reports anything the proxies error_log() to stderr as an error.
+        // This used to pass only because GoogleCloudStorageTest redirected
+        // error_log earlier in the same run, which it skips without the SDK.
+        $this->_errorLog = ini_get('error_log');
+        ini_set('error_log', '/dev/null');
         $this->_path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'privatebin_data';
         if (!is_dir($this->_path)) {
             mkdir($this->_path);
@@ -37,6 +45,7 @@ class JsonApiTest extends TestCase
     public function tearDown(): void
     {
         /* Tear Down Routine */
+        ini_set('error_log', $this->_errorLog);
         unlink(CONF);
         Helper::confRestore();
         Helper::rmDir($this->_path);
