@@ -138,6 +138,12 @@ languageselection = false
 ; Can be set to one these values: "none" / "zlib" (default).
 ; compression = "zlib"
 
+; A logo, favicons and an additional stylesheet can be added without changing
+; the configuration, by placing files with fixed names in the directory custom/
+; next to index.php: logo.svg or logo.png, favicon.svg, favicon.ico,
+; favicon-32x32.png, apple-touch-icon.png and custom.css. See custom/README.md.
+; Settings of the template below, like "logo" or "stylesheet", win over these.
+
 ; (optional) settings for the selected template, each template decides which
 ; ones it reads and ignores the rest. The "modern" template supports:
 ; [template_options]

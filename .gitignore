@@ -8,6 +8,10 @@ cfg/*
 # Ignore data/
 /data/
 
+# Ignore files of the operator in custom/, except its README
+/custom/*
+!/custom/README.md
+
 # Ignore PhpDoc
 doc/*
 !doc/*.md

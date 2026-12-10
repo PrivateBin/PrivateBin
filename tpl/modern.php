@@ -2,6 +2,9 @@
 use PrivateBin\I18n;
 
 $OPTIONS = $TEMPLATEOPTIONS ?? [];
+// optional files in the custom directory of the web root, see cfg/conf.sample.php
+$CUSTOM = $CUSTOM ?? [];
+$APPLETOUCHICON = $CUSTOM['apple_touch_icon'] ?? 'img/apple-touch-icon.png';
 ?><!DOCTYPE html>
 <html lang="<?php echo I18n::getLanguage(); ?>"<?php echo I18n::isRtl() ? ' dir="rtl"' : ''; ?> class="h-100"<?php echo empty($OPTIONS['accent']) ? '' : ' data-accent="' . I18n::encode($OPTIONS['accent']) . '"'; ?>>
 	<head>
@@ -31,6 +34,10 @@ endif;
 if (!empty($OPTIONS['stylesheet'])) :
 ?>
 		<link type="text/css" rel="stylesheet" href="<?php echo I18n::encode($OPTIONS['stylesheet']); ?>?<?php echo rawurlencode($VERSION); ?>" />
+<?php
+elseif (!empty($CUSTOM['stylesheet'])) :
+?>
+		<link type="text/css" rel="stylesheet" href="<?php echo I18n::encode($CUSTOM['stylesheet']); ?>" />
 <?php
 endif;
 ?>
@@ -63,12 +70,35 @@ endif;
 		<?php $this->_scriptTag('js/legacy.js', 'defer'); ?>
 		<?php $this->_scriptTag('js/privatebin.js', 'defer'); ?>
 		<!-- icon -->
-		<link rel="apple-touch-icon" href="<?php echo I18n::encode($BASEPATH); ?>img/apple-touch-icon.png" sizes="180x180" />
+		<link rel="apple-touch-icon" href="<?php echo I18n::encode($BASEPATH . $APPLETOUCHICON); ?>" sizes="180x180" />
+		<link rel="manifest" href="manifest.json?<?php echo rawurlencode($VERSION); ?>" />
+<?php
+// any custom favicon replaces all default ones, so browsers don't prefer those
+if (empty($CUSTOM['favicon_ico']) && empty($CUSTOM['favicon_png']) && empty($CUSTOM['favicon_svg'])) :
+?>
 		<link rel="icon" type="image/png" href="img/favicon-32x32.png" sizes="32x32" />
 		<link rel="icon" type="image/png" href="img/favicon-16x16.png" sizes="16x16" />
-		<link rel="manifest" href="manifest.json?<?php echo rawurlencode($VERSION); ?>" />
 		<link rel="mask-icon" href="img/safari-pinned-tab.svg" color="#ffcc00" />
 		<link rel="shortcut icon" href="img/favicon.ico">
+<?php
+else :
+    if (!empty($CUSTOM['favicon_ico'])) :
+?>
+		<link rel="icon" href="<?php echo I18n::encode($CUSTOM['favicon_ico']); ?>" sizes="any" />
+<?php
+    endif;
+    if (!empty($CUSTOM['favicon_png'])) :
+?>
+		<link rel="icon" type="image/png" href="<?php echo I18n::encode($CUSTOM['favicon_png']); ?>" sizes="32x32" />
+<?php
+    endif;
+    if (!empty($CUSTOM['favicon_svg'])) :
+?>
+		<link rel="icon" type="image/svg+xml" href="<?php echo I18n::encode($CUSTOM['favicon_svg']); ?>" />
+<?php
+    endif;
+endif;
+?>
 		<meta name="msapplication-config" content="browserconfig.xml">
 		<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)" />
@@ -76,11 +106,11 @@ endif;
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content="<?php echo I18n::_('Encrypted note on %s', I18n::_($NAME)) ?>" />
 		<meta name="twitter:description" content="<?php echo I18n::_('Visit this link to see the note. Giving the URL to anyone allows them to access the note, too.') ?>" />
-		<meta name="twitter:image" content="<?php echo I18n::encode($BASEPATH); ?>img/apple-touch-icon.png" />
+		<meta name="twitter:image" content="<?php echo I18n::encode($BASEPATH . $APPLETOUCHICON); ?>" />
 		<meta property="og:title" content="<?php echo I18n::_($NAME); ?>" />
 		<meta property="og:site_name" content="<?php echo I18n::_($NAME); ?>" />
 		<meta property="og:description" content="<?php echo I18n::_('Visit this link to see the note. Giving the URL to anyone allows them to access the note, too.') ?>" />
-		<meta property="og:image" content="<?php echo I18n::encode($BASEPATH); ?>img/apple-touch-icon.png" />
+		<meta property="og:image" content="<?php echo I18n::encode($BASEPATH . $APPLETOUCHICON); ?>" />
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="180" />
 		<meta property="og:image:height" content="180" />
@@ -159,7 +189,7 @@ endif;
 		<nav class="navbar navbar-expand-xl pb-topbar">
 			<div class="container-fluid pb-shell">
 				<a class="reloadlink navbar-brand pb-brand" href="">
-					<img alt="" src="<?php echo I18n::encode($OPTIONS['logo'] ?? 'img/icon.svg'); ?>" height="28"<?php echo empty($OPTIONS['logo_dark']) ? '' : ' class="pb-logo-light"'; ?> />
+					<img alt="" src="<?php echo I18n::encode($OPTIONS['logo'] ?? $CUSTOM['logo'] ?? 'img/icon.svg'); ?>" height="28"<?php echo empty($OPTIONS['logo_dark']) ? '' : ' class="pb-logo-light"'; ?> />
 <?php
 if (!empty($OPTIONS['logo_dark'])) :
 ?>

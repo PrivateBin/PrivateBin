@@ -179,6 +179,66 @@ class ViewTest extends TestCase
         $this->assertStringNotContainsString('<script>alert', $content, 'encodes option values');
     }
 
+    public function testCustomFilesAreEncoded()
+    {
+        $this->_page->assign('TEMPLATEOPTIONS', []);
+        $this->_page->assign('CUSTOM', [
+            'logo'             => '"><script>alert(1)</script>',
+            'favicon_svg'      => '"><script>alert(2)</script>',
+            'favicon_ico'      => '"><script>alert(3)</script>',
+            'favicon_png'      => '"><script>alert(4)</script>',
+            'apple_touch_icon' => '"><script>alert(5)</script>',
+            'stylesheet'       => '"><script>alert(6)</script>',
+        ]);
+        foreach (['bootstrap5', 'modern', 'splitview'] as $template) {
+            ob_start();
+            $this->_page->draw($template);
+            $content = ob_get_clean();
+            $this->assertStringNotContainsString('<script>alert', $content, $template . ': encodes custom file paths');
+        }
+    }
+
+    public function testCustomFilesInAllTemplates()
+    {
+        $this->_page->assign('TEMPLATEOPTIONS', []);
+        $this->_page->assign('CUSTOM', [
+            'logo'       => 'custom/logo.png?1',
+            'favicon_ico'=> 'custom/favicon.ico?1',
+            'stylesheet' => 'custom/custom.css?1',
+        ]);
+        foreach (['bootstrap5', 'modern', 'splitview'] as $template) {
+            ob_start();
+            $this->_page->draw($template);
+            $content = ob_get_clean();
+            $this->assertStringContainsString('src="custom/logo.png?1"', $content, $template . ': custom logo');
+            $this->assertStringNotContainsString('img/icon.svg', $content, $template . ': replaces default logo');
+            $this->assertStringContainsString('<link rel="icon" href="custom/favicon.ico?1" sizes="any" />', $content, $template . ': custom favicon');
+            $this->assertStringNotContainsString('img/favicon', $content, $template . ': replaces default favicons');
+            $this->assertStringContainsString('img/apple-touch-icon.png', $content, $template . ': keeps default apple touch icon');
+            $this->assertMatchesRegularExpression(
+                '#<link[^>]+href="css/prettify/prettify\.css[^"]*" />.*<link type="text/css" rel="stylesheet" href="custom/custom\.css\?1" />#s',
+                $content,
+                $template . ': custom stylesheet after the template stylesheets'
+            );
+        }
+    }
+
+    public function testModernTemplateOptionsWinOverCustomFiles()
+    {
+        $this->_page->assign('CUSTOM', [
+            'logo'       => 'custom/logo.svg?1',
+            'stylesheet' => 'custom/custom.css?1',
+        ]);
+        $content = $this->_renderModern([
+            'logo'       => 'img/custom/logo.svg',
+            'stylesheet' => 'css/custom/brand.css',
+        ]);
+        $this->assertStringContainsString('src="img/custom/logo.svg"', $content, 'logo option wins');
+        $this->assertStringContainsString('href="css/custom/brand.css?', $content, 'stylesheet option wins');
+        $this->assertStringNotContainsString('custom/logo.svg?1', $content, 'custom logo not used');
+        $this->assertStringNotContainsString('custom/custom.css', $content, 'custom stylesheet not loaded');
+    }
+
     public function testMissingTemplate()
     {
         $test = new View;
