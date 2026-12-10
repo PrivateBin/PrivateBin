@@ -5,6 +5,7 @@
 * ADDED: Buttons with the class `generate-password` fill the password field next to them with a random 20 character password, available to all templates; the `bootstrap5` and `splitview` templates have one
 * ADDED: Optional `modern` template based on the Bootstrap 5 one, use configuration `template = "modern"` to switch to it
 * ADDED: Configuration section `[template_options]` for settings of the selected template, used by the `modern` template for its logo, accent color and an additional stylesheet
+* ADDED: Optional `mono` and `mono-sidebar` templates based on the Bootstrap 5 one, without colour by default: the editor in a card with editor tabs and format as segmented buttons, the actions of a document next to it, options in the card footer (`mono`) or in a side panel of the same height (`mono-sidebar`); the page is rendered in its first state, so nothing moves while it loads; `[template_options]` `contrast = "high"` and `footer = "name"`
 * CHANGED: Upgrading libraries to: zlib 1.4.0
 * FIXED: Browser language detection no longer depends on the ICU library, which could pick Simplified instead of Traditional Chinese or skip Corsican, Latin and Lojban (#2078)
 * FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
