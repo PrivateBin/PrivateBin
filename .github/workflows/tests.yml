@@ -67,6 +67,7 @@ jobs:
       with:
         php-version: ${{ matrix.php-versions }}
         extensions: ${{ env.extensions }}
+        coverage: ${{ matrix.php-versions == '8.5' && 'pcov' || 'none' }}
 
     # Setup GitHub CI PHP problem matchers
     # https://github.com/shivammathur/setup-php#problem-matchers
@@ -109,7 +110,13 @@ jobs:
       run: composer require google/cloud-storage
 
     # testing
+    - name: Run unit tests (with coverage)
+      if: matrix.php-versions == '8.5'
+      run: php -d pcov.directory="$GITHUB_WORKSPACE/lib" ../vendor/bin/phpunit --coverage-cobertura log/cobertura-php.xml --log-junit results.xml
+      working-directory: tst
+
     - name: Run unit tests
+      if: matrix.php-versions != '8.5'
       run: ../vendor/bin/phpunit --no-coverage --log-junit results.xml
       working-directory: tst
 
@@ -119,6 +126,30 @@ jobs:
       with:
         name: Test Results (PHP ${{ matrix.php-versions }})
         path: tst/results.xml
+
+    - name: Check PHP test coverage
+      if: matrix.php-versions == '8.5'
+      uses: irongut/CodeCoverageSummary@v1.3.0
+      with:
+        filename: tst/log/cobertura-php.xml
+        badge: false
+        fail_below_min: true
+        format: markdown
+        hide_branch_rate: true
+        hide_complexity: true
+        indicators: true
+        output: both
+        thresholds: '82 90'
+
+    - name: Write PHP coverage summary
+      if: always() && matrix.php-versions == '8.5'
+      run: |
+        if [ -f code-coverage-results.md ]; then
+          {
+            echo "### PHP Test Coverage"
+            cat code-coverage-results.md
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
 
   PHPunitConfigCombinations:
     name: PHP configuration combination unit tests
@@ -237,7 +268,7 @@ jobs:
       working-directory: js
 
     - name: Run unit tests
-      run: npm run ci-test
+      run: npx nyc --reporter=text --reporter=cobertura npm run ci-test
       working-directory: js
 
     - name: Upload Test Results
@@ -246,6 +277,29 @@ jobs:
       with:
         name: Test Results (Mocha)
         path: js/mocha-results.xml
+
+    - name: Check JavaScript test coverage
+      uses: irongut/CodeCoverageSummary@v1.3.0
+      with:
+        filename: tst/log/js-coverage-report/cobertura-coverage.xml
+        badge: false
+        fail_below_min: true
+        format: markdown
+        hide_branch_rate: false
+        hide_complexity: true
+        indicators: true
+        output: both
+        thresholds: '69 90'
+
+    - name: Write JavaScript coverage summary
+      if: always()
+      run: |
+        if [ -f code-coverage-results.md ]; then
+          {
+            echo "### JavaScript Test Coverage"
+            cat code-coverage-results.md
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
 
   event_file:
     name: "Event File"
