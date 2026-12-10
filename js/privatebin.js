@@ -471,10 +471,39 @@ window.PrivateBin = (function () {
          * @return {Boolean}
          */
         function isLinkableUrl(url) {
-            if (url.startsWith('magnet:')) {
-                return /^magnet:\?\S/i.test(url);
+            const lower = url.toLowerCase();
+            if (lower.startsWith('magnet:')) {
+                return lower.startsWith('magnet:?') && lower.length > 'magnet:?'.length;
             }
             return URL.canParse(url);
+        }
+
+        /**
+         * One URL candidate from urls2links' regexp, as the anchor it becomes
+         * or the plain text it stays when it does not validate. A period ending
+         * a sentence is kept out of the link, unless it belongs to the URL's
+         * query or fragment, where it is significant.
+         *
+         * @name   Helper.candidate2link
+         * @private
+         * @function
+         * @param  {String} match
+         * @return {String}
+         */
+        function candidate2link(match) {
+            let period = '';
+            if (
+                match.endsWith('.') &&
+                !match.toLowerCase().startsWith('magnet:') &&
+                match.search(/[?#].*\.$/) === -1
+            ) {
+                period = '.';
+                match = match.slice(0, -1);
+            }
+            if (!isLinkableUrl(match)) {
+                return match + period;
+            }
+            return '<a href="' + match + '">' + match + '</a>' + period;
         }
 
         /**
@@ -503,23 +532,7 @@ window.PrivateBin = (function () {
             const candidateRegExp = /(((https?|ftp):\/\/|magnet:)[\w?!=&.\/;:#@~%+*-]+)/ig;
             const raw = element.innerHTML;
             element.innerHTML = DOMPurify.sanitize(
-                raw.replace(candidateRegExp, function (match) {
-                    // a period ending a sentence is not part of the URL, unless it
-                    // belongs to its query or fragment — there it is significant
-                    let period = '';
-                    if (
-                        match.endsWith('.') &&
-                        !match.startsWith('magnet:') &&
-                        match.search(/[?#].*\.$/) === -1
-                    ) {
-                        period = '.';
-                        match = match.slice(0, -1);
-                    }
-                    if (!isLinkableUrl(match)) {
-                        return match + period;
-                    }
-                    return '<a href="' + match + '">' + match + '</a>' + period;
-                }),
+                raw.replace(candidateRegExp, candidate2link),
                 strict ? purifyHtmlConfigStrictSubset : purifyHtmlConfig
             );
             element.querySelectorAll('a').forEach(function (link) {
