@@ -457,32 +457,16 @@ window.PrivateBin = (function () {
         };
 
         /**
-         * check whether a string is a linkable URL.
+         * One URL candidate from urls2links' regexp, as the anchor it becomes
+         * or the plain text it stays when it does not validate.
          *
          * http(s) and ftp URLs are handed to URL.canParse(), which accepts
          * ports, userinfo and IPv6 hosts, but rejects stray punctuation.
          * magnet links have no authority, so they are checked by testing
          * that at least one character follows the query sign.
          *
-         * @name   Helper.isLinkableUrl
-         * @private
-         * @function
-         * @param  {String} url
-         * @return {Boolean}
-         */
-        function isLinkableUrl(url) {
-            const lower = url.toLowerCase();
-            if (lower.startsWith('magnet:')) {
-                return lower.startsWith('magnet:?') && lower.length > 'magnet:?'.length;
-            }
-            return URL.canParse(url);
-        }
-
-        /**
-         * One URL candidate from urls2links' regexp, as the anchor it becomes
-         * or the plain text it stays when it does not validate. A period ending
-         * a sentence is kept out of the link, unless it belongs to the URL's
-         * query or fragment, where it is significant.
+         * A period ending a sentence is kept out of the link, unless it
+         * belongs to the URL's query or fragment, where it is significant.
          *
          * @name   Helper.candidate2link
          * @private
@@ -491,16 +475,24 @@ window.PrivateBin = (function () {
          * @return {String}
          */
         function candidate2link(match) {
+            const lower = match.toLowerCase();
+            const magnet = lower.startsWith('magnet:');
+
             let period = '';
             if (
                 match.endsWith('.') &&
-                !match.toLowerCase().startsWith('magnet:') &&
-                match.search(/[?#].*\.$/) === -1
+                !magnet &&
+                lower.indexOf('?') === -1 &&
+                lower.indexOf('#') === -1
             ) {
                 period = '.';
                 match = match.slice(0, -1);
             }
-            if (!isLinkableUrl(match)) {
+
+            const linkable = magnet
+                ? lower.startsWith('magnet:?') && lower.length > 'magnet:?'.length
+                : URL.canParse(match);
+            if (!linkable) {
                 return match + period;
             }
             return '<a href="' + match + '">' + match + '</a>' + period;
@@ -518,7 +510,7 @@ window.PrivateBin = (function () {
          *
          * The regexp only gathers URL candidates, including ones with a port,
          * userinfo or a magnet URN, all of which contain a colon. Whatever it
-         * catches is validated by isLinkableUrl() before it is turned into a
+         * catches is validated by candidate2link() before it is turned into a
          * link, so false positives stay plain text. A trailing period is kept
          * out of the link, matching how GitHub renders a URL at the end of a
          * sentence, unless it belongs to the query or fragment of the URL.
