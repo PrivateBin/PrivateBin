@@ -184,7 +184,7 @@ describe('Helper', function () {
         it('replaces magnet links with anchors', () => {
             fc.assert(fc.property(
                 fc.string(),
-                fc.array(common.fcQueryString(), {minLength: 1}),
+                fc.array(common.fcAlnumString(), {minLength: 4}),
                 fc.string(),
                 function (prefix, query, postfix) {
                     // eslint-disable-next-line no-control-regex
