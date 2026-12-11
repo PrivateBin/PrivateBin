@@ -36,7 +36,9 @@
         }
     },
     "features": {
-        "ghcr.io/devcontainers-extra/features/mocha:2": {},
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "lts"
+        },
         "ghcr.io/yassinedoghri/devcontainers/php-extensions-installer:1": {
             "extensions": "gd intl"
         }
