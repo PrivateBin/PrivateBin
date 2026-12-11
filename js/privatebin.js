@@ -457,6 +457,43 @@ window.PrivateBin = (function () {
         };
 
         /**
+         * One URL candidate from urls2links' regexp, as the anchor it becomes
+         * or the plain text it stays when it does not validate.
+         *
+         * http(s) and ftp URLs are handed to URL.canParse(), which accepts
+         * ports, userinfo and IPv6 hosts, but rejects stray punctuation.
+         * magnet links have no authority, so they are checked by testing
+         * that at least one character follows the query sign.
+         *
+         * A period ending a sentence or a comma is kept out of the link,
+         * unless it belongs to the URL's query or fragment, where it is
+         * significant.
+         *
+         * @name   Helper.candidate2link
+         * @private
+         * @function
+         * @param  {String} match
+         * @return {String}
+         */
+        function candidate2link(match) {
+            let lastChar = match.at(-1);
+            if (/[.,:]/.test(lastChar)) {
+                match = match.slice(0, -1);
+            } else {
+                lastChar = '';
+            }
+
+            const isMagnet = match.toLowerCase().startsWith('magnet:?');
+            const isLinkable = isMagnet
+                ? match.length > 11 // "magnet:?" + two letter key + "=" + at least one more character
+                : URL.canParse(match);
+            if (isLinkable) {
+                return '<a href="' + match + '">' + match + '</a>' + lastChar;
+            }
+            return match + lastChar;
+        }
+
+        /**
          * convert URLs to clickable links in the provided element.
          *
          * URLs to handle:
@@ -466,18 +503,23 @@ window.PrivateBin = (function () {
          *     http://user:example.com@localhost:8800/zero/?6f09182b8ea51997#WtLEUO5Epj9UHAV9JFs+6pUQZp13TuspAUjnF+iM+dM=
          * </pre>
          *
+         * The regexp only gathers URL candidates, including ones with a port,
+         * userinfo or a magnet URN, all of which contain a colon. Whatever it
+         * catches is validated by candidate2link() before it is turned into a
+         * link, so false positives stay plain text. A trailing period is kept
+         * out of the link, matching how GitHub renders a URL at the end of a
+         * sentence, unless it belongs to the query or fragment of the URL.
+         *
          * @name   Helper.urls2links
          * @function
          * @param  {HTMLElement} element
          * @param  {Boolean} strict - optional
          */
         me.urls2links = function (element, strict = true) {
+            const candidateRegExp = /(((https?|ftp):\/\/|magnet:)[\w?!=&.\/;:#@~%+*-]+)/ig;
             const raw = element.innerHTML;
             element.innerHTML = DOMPurify.sanitize(
-                raw.replace(
-                    /(((https?|ftp):\/\/[\w?!=&.\/;#@~%+*-]+(?![\w\s?!&.\/;#~%"=-]>))|((magnet):[\w?=&.\/;#@~%+*-]+))/ig,
-                    '<a href="$1">$1</a>'
-                ),
+                raw.replace(candidateRegExp, candidate2link),
                 strict ? purifyHtmlConfigStrictSubset : purifyHtmlConfig
             );
             element.querySelectorAll('a').forEach(function (link) {
