@@ -465,8 +465,9 @@ window.PrivateBin = (function () {
          * magnet links have no authority, so they are checked by testing
          * that at least one character follows the query sign.
          *
-         * A period ending a sentence is kept out of the link, unless it
-         * belongs to the URL's query or fragment, where it is significant.
+         * A period ending a sentence or a comma is kept out of the link,
+         * unless it belongs to the URL's query or fragment, where it is
+         * significant.
          *
          * @name   Helper.candidate2link
          * @private
@@ -475,27 +476,21 @@ window.PrivateBin = (function () {
          * @return {String}
          */
         function candidate2link(match) {
-            const lower = match.toLowerCase();
-            const magnet = lower.startsWith('magnet:');
-
-            let period = '';
-            if (
-                match.endsWith('.') &&
-                !magnet &&
-                lower.indexOf('?') === -1 &&
-                lower.indexOf('#') === -1
-            ) {
-                period = '.';
+            let lastChar = match.at(-1);
+            if (/[.,:]/.test(lastChar)) {
                 match = match.slice(0, -1);
+            } else {
+                lastChar = '';
             }
 
-            const linkable = magnet
-                ? lower.startsWith('magnet:?') && lower.length > 'magnet:?'.length
+            const isMagnet = match.toLowerCase().startsWith('magnet:?');
+            const isLinkable = isMagnet
+                ? match.length > 11 // "magnet:?" + two letter key + "=" + at least one more character
                 : URL.canParse(match);
-            if (!linkable) {
-                return match + period;
+            if (isLinkable) {
+                return '<a href="' + match + '">' + match + '</a>' + lastChar;
             }
-            return '<a href="' + match + '">' + match + '</a>' + period;
+            return match + lastChar;
         }
 
         /**
