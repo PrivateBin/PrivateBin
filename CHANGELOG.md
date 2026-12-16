@@ -10,6 +10,7 @@
 * FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
 * FIXED: Devcontainer creation no longer fails when installing Mocha (#2136)
 * ADDED: Translations for Vietnamese
+* FIXED: Markdown headings of levels 4 to 6 in the `bootstrap5` and `modern` templates are no longer larger than level 3 (#2171)
 
 ## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)
