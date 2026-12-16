@@ -13,7 +13,7 @@
     "eslint-plugin-security": "^4.2.1",
     "fast-check": "^4.11.0",
     "globals": "^17.15.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "jsdom-global": "^3.0.2",
     "jshint": "^2.13.6",
     "jsverify": "^0.8.3",
