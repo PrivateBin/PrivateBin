@@ -49,6 +49,21 @@ class Controller
     const GENERIC_ERROR = 'Document does not exist, has expired or has been deleted.';
 
     /**
+     * optional files in the custom directory of the web root, by their key in
+     * the CUSTOM template variable, the first existing file of a list is used
+     *
+     * @const array
+     */
+    const CUSTOM_FILES = [
+        'logo'             => ['logo.svg', 'logo.png'],
+        'favicon_svg'      => ['favicon.svg'],
+        'favicon_ico'      => ['favicon.ico'],
+        'favicon_png'      => ['favicon-32x32.png'],
+        'apple_touch_icon' => ['apple-touch-icon.png'],
+        'stylesheet'       => ['custom.css'],
+    ];
+
+    /**
      * configuration
      *
      * @access private
@@ -487,7 +502,33 @@ class Controller
         $page->assign('HTTPSLINK', 'https://' . $this->_request->getHost() . $this->_request->getRequestUri());
         $page->assign('COMPRESSION', $this->_conf->getKey('compression'));
         $page->assign('SRI', $this->_conf->getSection('sri'));
+        $page->assign('CUSTOM', $this->_getCustomFiles());
         $page->draw(TemplateSwitcher::getTemplate());
+    }
+
+    /**
+     * detects the optional files in the custom directory of the web root
+     *
+     * Only the fixed file names of CUSTOM_FILES are checked. Each found file
+     * is returned as a relative URL with its modification time as cache
+     * buster.
+     *
+     * @access private
+     * @return array
+     */
+    private function _getCustomFiles()
+    {
+        $files = [];
+        $dir = PUBLIC_PATH . DIRECTORY_SEPARATOR . 'custom' . DIRECTORY_SEPARATOR;
+        foreach (self::CUSTOM_FILES as $key => $names) {
+            foreach ($names as $name) {
+                if (is_file($dir . $name)) {
+                    $files[$key] = 'custom/' . $name . '?' . filemtime($dir . $name);
+                    break;
+                }
+            }
+        }
+        return $files;
     }
 
     /**

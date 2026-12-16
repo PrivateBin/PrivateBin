@@ -77,6 +77,48 @@ class ControllerTest extends TestCase
     /**
      * @runInSeparateProcess
      */
+    public function testViewCustomFiles()
+    {
+        $dir = PUBLIC_PATH . DIRECTORY_SEPARATOR . 'custom' . DIRECTORY_SEPARATOR;
+        $files = ['logo.png', 'logo.svg', 'favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png', 'custom.css', 'other.css'];
+
+        ob_start();
+        new Controller;
+        $content = ob_get_clean();
+        $this->assertStringContainsString('src="img/icon.svg"', $content, 'default logo without custom files');
+        $this->assertStringContainsString('href="img/favicon.ico"', $content, 'default favicon without custom files');
+        $this->assertStringNotContainsString('custom/', $content, 'no custom files linked');
+
+        foreach ($files as $file) {
+            touch($dir . $file);
+        }
+        try {
+            ob_start();
+            new Controller;
+            $content = ob_get_clean();
+        } finally {
+            foreach ($files as $file) {
+                unlink($dir . $file);
+            }
+        }
+        $this->assertMatchesRegularExpression('#src="custom/logo\.svg\?\d+"#', $content, 'custom logo, SVG before PNG');
+        $this->assertMatchesRegularExpression('#<link rel="icon" type="image/svg\+xml" href="custom/favicon\.svg\?\d+" />#', $content, 'custom SVG favicon');
+        $this->assertMatchesRegularExpression('#<link rel="icon" type="image/png" href="custom/favicon-32x32\.png\?\d+" sizes="32x32" />#', $content, 'custom PNG favicon');
+        $this->assertStringNotContainsString('custom/favicon.ico', $content, 'missing custom ICO favicon is not linked');
+        $this->assertStringNotContainsString('img/favicon', $content, 'default favicons are replaced');
+        $this->assertMatchesRegularExpression('#<link rel="apple-touch-icon" href="custom/apple-touch-icon\.png\?\d+"#', $content, 'custom apple touch icon');
+        $this->assertMatchesRegularExpression('#<meta property="og:image" content="custom/apple-touch-icon\.png\?\d+" />#', $content, 'custom preview image');
+        $this->assertMatchesRegularExpression(
+            '#<link[^>]+href="css/bootstrap5/privatebin\.css\?[^"]+" />.*<link type="text/css" rel="stylesheet" href="custom/custom\.css\?\d+" />#s',
+            $content,
+            'custom stylesheet after the template stylesheets'
+        );
+        $this->assertStringNotContainsString('other.css', $content, 'other files are ignored');
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
     public function testViewLanguageSelection()
     {
         $options = parse_ini_file(CONF, true);
