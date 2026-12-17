@@ -1592,20 +1592,30 @@ window.PrivateBin = (function () {
         };
 
         /**
-         * returns a copy of the HTML template
+         * returns a copy of the root element of a native HTML template
+         *
+         * The template must be a <template> element with the ID "[name]template"
+         * inside the #templates container, containing a root element. Its
+         * contents get deep copied using document.importNode(), since native
+         * template contents are inert and can't be inserted into the document
+         * directly. The copy gets the ID "[name]" assigned, to avoid collisions
+         * with the template (one ID should really be unique).
          *
          * @name Model.getTemplate
          * @function
          * @param  {string} name - the name of the template
-         * @return {HTMLElement}
+         * @return {HTMLElement|null} - the copied root element, null if the template is missing or invalid
          */
         me.getTemplate = function (name) {
             // find template
             const template = document.getElementById(name + 'template');
-            if (!template || !templates.contains(template)) {
+            if (!template || !templates.contains(template) ||
+                template.tagName !== 'TEMPLATE' ||
+                !template.content.firstElementChild
+            ) {
                 return null;
             }
-            let element = template.cloneNode(true);
+            let element = document.importNode(template.content, true).firstElementChild;
             // change ID to avoid collisions (one ID should really be unique)
             element.id = name;
             return element;
