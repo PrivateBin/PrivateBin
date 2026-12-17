@@ -478,7 +478,7 @@ window.PrivateBin = (function () {
          */
         function candidate2link(match) {
             let lastChar = match.at(-1);
-            if (/[.,:]/.test(lastChar) && !/[?#]/.test(match)) {
+            if (['.', ',', ':'].includes(lastChar) && !['?', '#'].some(char => match.includes(char))) {
                 match = match.slice(0, -1);
             } else {
                 lastChar = '';
