@@ -457,6 +457,95 @@ describe('AttachmentViewer', function () {
         });
     });
 
+    describe('drag & drop', function () {
+        const dropBodyTemplate =
+            '<div id="attachment" class="hidden"></div>' +
+            '<div id="attachmentPreview" class="hidden"></div>' +
+            '<div id="dragAndDropFileName"></div>' +
+            '<div id="dropzone" class="hidden"></div>' +
+            '<ul id="editorTabs"><li><a id="messageedit"></a></li><li><a id="messagepreview"></a></li></ul>' +
+            '<textarea id="message"></textarea>' +
+            '<ul><li id="attach"><a class="dropdown-toggle" aria-expanded="false">Attach</a>' +
+                '<ul class="dropdown-menu"><li id="filewrap"><input type="file" id="file" name="file" /></li>' +
+                '<li id="customattachment" class="hidden"></li><li><a id="fileremovebutton" href="#"></a></li></ul></li></ul>' +
+            '<div id="burnafterreadingoption" class="hidden"></div>' +
+            '<div id="expiration" class="hidden"></div>' +
+            '<div><div id="formatter" class="hidden"><ul class="dropdown-menu">' +
+                '<li><a data-format="plaintext"></a></li>' +
+                '<li><a data-format="markdown"></a></li>' +
+                '<li><a data-format="syntaxhighlighting"></a></li>' +
+            '</ul></div></div>' +
+            '<button id="newbutton" class="hidden"></button>' +
+            '<button id="sendbutton" class="hidden"></button>';
+
+        function initCreatePage() {
+            document.body.innerHTML = dropBodyTemplate;
+            // FileReader is a browser global, expose it like in the other tests
+            global.FileReader = window.FileReader;
+            PrivateBin.Alert.init();
+            PrivateBin.Model.init();
+            PrivateBin.Editor.init();
+            PrivateBin.PasteViewer.init();
+            PrivateBin.TopNav.init();
+            PrivateBin.AttachmentViewer.init();
+            PrivateBin.TopNav.showCreateButtons();
+        }
+
+        function dropFiles(files) {
+            const dropEvent = new window.Event('drop', {bubbles: true, cancelable: true});
+            Object.defineProperty(dropEvent, 'dataTransfer', {value: {files: files}});
+            document.dispatchEvent(dropEvent);
+        }
+
+        function textFile(name, content, type = 'text/plain') {
+            return new window.File([content], name, {type});
+        }
+
+        const waitForReader = () => new Promise(resolve => setTimeout(resolve, 50));
+
+        it('inserts the contents of a dropped text file into an empty editor', async function () {
+            initCreatePage();
+            dropFiles([textFile('note.txt', 'hello world')]);
+            await waitForReader();
+            assert.strictEqual(document.getElementById('message').value, 'hello world');
+            assert.strictEqual(PrivateBin.PasteViewer.getFormat(), 'plaintext');
+            assert.ok(!PrivateBin.AttachmentViewer.getFiles());
+        });
+
+        it('switches the format to markdown for .md files', async function () {
+            initCreatePage();
+            dropFiles([textFile('README.md', '# title', 'text/markdown')]);
+            await waitForReader();
+            assert.strictEqual(document.getElementById('message').value, '# title');
+            assert.strictEqual(PrivateBin.PasteViewer.getFormat(), 'markdown');
+        });
+
+        it('switches the format to source code for other text types', async function () {
+            initCreatePage();
+            dropFiles([textFile('script.py', 'print(1)')]);
+            await waitForReader();
+            assert.strictEqual(document.getElementById('message').value, 'print(1)');
+            assert.strictEqual(PrivateBin.PasteViewer.getFormat(), 'syntaxhighlighting');
+        });
+
+        it('attaches a text file when the editor already contains text', async function () {
+            initCreatePage();
+            document.getElementById('message').value = 'existing text';
+            dropFiles([textFile('note.txt', 'hello world')]);
+            await waitForReader();
+            assert.strictEqual(document.getElementById('message').value, 'existing text');
+            assert.strictEqual(PrivateBin.AttachmentViewer.getFiles().length, 1);
+        });
+
+        it('attaches non-text files to an empty editor', async function () {
+            initCreatePage();
+            dropFiles([textFile('image.png', 'PNGDATA', 'image/png')]);
+            await waitForReader();
+            assert.strictEqual(document.getElementById('message').value, '');
+            assert.strictEqual(PrivateBin.AttachmentViewer.getFiles().length, 1);
+        });
+    });
+
     function mockCreateObjectUrl(includeType = true) {
         Object.defineProperty(
             window.URL,

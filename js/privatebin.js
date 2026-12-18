@@ -3369,6 +3369,38 @@ window.PrivateBin = (function () {
         };
 
         /**
+         * reads a dropped text file into the empty paste editor instead of
+         * attaching it, similar to GitHub Gists' drag & drop
+         *
+         * @name   AttachmentViewer.insertDroppedTextFile
+         * @private
+         * @function
+         * @param {File} file file to read as text
+         * @return {bool} true if the file is a text document and gets inserted
+         */
+        function insertDroppedTextFile(file) {
+            // rely on the mime type declared by the browser
+            if (!file.type.startsWith('text/')) {
+                return false;
+            }
+
+            const fileReader = new FileReader();
+            fileReader.onload = function (event) {
+                Editor.setText(event.target.result);
+
+                // switch the paste format based on the file suffix: markdown
+                // for .md, plain text for .txt, source code for other text
+                const extension = file.name.split('.').pop().toLowerCase(),
+                    format = extension === 'md' ? 'markdown' : (extension === 'txt' ? 'plaintext' : 'syntaxhighlighting');
+                PasteViewer.setFormat(format);
+                TopNav.setFormat(format);
+                Editor.focusInput();
+            };
+            fileReader.readAsText(file);
+            return true;
+        }
+
+        /**
          * attaches the file attachment drag & drop handler to the page
          *
          * @name   AttachmentViewer.addDragDropHandler
@@ -3400,6 +3432,12 @@ window.PrivateBin = (function () {
                     fileInput.value = '';
                     //Only works in Chrome:
                     //fileInput.files = event.dataTransfer.files;
+
+                    // a single text file dropped on an empty editor becomes
+                    // the paste content instead of an attachment
+                    if (files.length === 1 && Editor.getText().trim() === '' && insertDroppedTextFile(files[0])) {
+                        return false;
+                    }
 
                     readFileData(files);
                 }
