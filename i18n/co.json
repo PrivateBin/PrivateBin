@@ -240,5 +240,6 @@
     "Attachments": "Pezze ghjunte",
     "Drag & drop files here, paste an image, or click to browse": "Sguillà è dispiazzà quì i schedarii, incullà una fiura, o fà un cliccu per navigà",
     "This file is empty (0 bytes). If it should have content, add it with click-to-browse instead.": "Stu schedariu hè viotu (0 ottettu). S’ellu duvessi cuntene qualcosa, aghjunghjelu piuttostu via un cliccu-per-navigà.",
-    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "Ùn si pò micca leghje : %s. U navigatore ùn hà micca cunsentitu l’accessu à u(i) schedariu(i) trascinatu(i). Fate piuttostu un cliccu quì per sceglielu(i) via u dialogu di schedariu."
+    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "Ùn si pò micca leghje : %s. U navigatore ùn hà micca cunsentitu l’accessu à u(i) schedariu(i) trascinatu(i). Fate piuttostu un cliccu quì per sceglielu(i) via u dialogu di schedariu.",
+    "Tab key as character": "Tabulazione cum'è caratteru"
 }

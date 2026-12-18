@@ -240,5 +240,6 @@
     "Attachments": "附件",
     "Drag & drop files here, paste an image, or click to browse": "将文件拖放到此处、粘贴图片或点击浏览",
     "This file is empty (0 bytes). If it should have content, add it with click-to-browse instead.": "此文件为空（0 字节）。如果它应该有内容，请改用点击浏览来添加。",
-    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "无法读取：%s。浏览器未授予访问所拖动文件的权限。请点击此处使用文件对话框来选择它们。"
+    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "无法读取：%s。浏览器未授予访问所拖动文件的权限。请点击此处使用文件对话框来选择它们。",
+    "Tab key as character": "Tab 键作为字符"
 }

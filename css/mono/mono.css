@@ -1,0 +1,1594 @@
+
+/**
+ * PrivateBin
+ *
+ * Cascading style sheets for the mono and mono-sidebar templates, loaded
+ * after css/bootstrap5/privatebin.css.
+ *
+ * @link      https://github.com/PrivateBin/PrivateBin
+ * @copyright 2012 Sébastien SAUVAGE (sebsauvage.net)
+ * @license   https://www.opensource.org/licenses/zlib-license.php The zlib/libpng License
+ *
+ * The rules apply to pages with a data-layout attribute on <html>:
+ * data-layout="card" (mono): options in the card footer
+ * data-layout="sidebar" (mono-sidebar): options in a side panel next to the editor
+ *
+ * Template options (cfg/conf.php, section [template_options]):
+ * - contrast = "high": visible borders on all controls and separators,
+ *   labels in full text colour, a 2px focus outline
+ * - footer = "name": only the name of the instance in the footer
+ *
+ * Without colour by default: black on light, white on dark, the logo in grey
+ * (img/icon-mono.svg), messages and dialogs included.
+ *
+ * CSS variables for an additional stylesheet, i.e. to apply a brand colour:
+ *   --pb-accent         create button, switch, focus ring
+ *                       (default: text colour)
+ *   --pb-accent-hover   create button when hovered or pressed
+ *   --pb-accent-text    text on the create button
+ *   --pb-active-bg      selected segment item (Editor/Preview, Format) and
+ *                       checked toggle button (default: text colour)
+ *   --pb-active-fg      text on these (default: background colour)
+ *   --pb-logo-height    height of the logo in the top bar (default: 32px)
+ *   --pb-logo-width     width of the logo in the top bar (default: auto)
+ * The defaults have no specificity, so any rule for html or :root wins, e.g.
+ *   html { --pb-accent: #6f42c1; --pb-active-bg: var(--pb-accent); }
+ */
+
+:where([data-layout]) {
+	--pb-editor-h: 52vh;                     /* least height of editor, preview and placeholder */
+	--pb-text-inset: 1.25rem 1.5rem;         /* text in editor, preview and document: same place */
+	--pb-text-fs: .875rem;                   /* and same size */
+	--pb-text-lh: 1.6;
+	--pb-accent: var(--bs-emphasis-color);
+	--pb-accent-hover: color-mix(in srgb, var(--pb-accent) 80%, var(--bs-body-bg));
+	--pb-accent-text: var(--bs-body-bg);
+	--pb-active-bg: var(--bs-emphasis-color);
+	--pb-active-fg: var(--bs-body-bg);
+	--pb-logo-height: 32px;
+	--pb-logo-width: auto;
+
+	/* one height, one font size, one gap for every control */
+	--pb-h: 2.25rem;
+	--pb-fs: .875rem;
+	--pb-fs-s: .8125rem;
+	--pb-gap: .75rem;
+	--pb-page: 2rem;
+	--pb-radius: var(--bs-border-radius);
+	--pb-surface: var(--bs-secondary-bg);
+	--pb-field: var(--bs-body-bg);
+	--pb-hover: var(--bs-tertiary-bg);
+	--pb-label: var(--bs-body-color);        /* labels in text colour, only placeholders are grey */
+	--pb-line: var(--bs-border-color);       /* hairline around fields, buttons, segments */
+	--pb-sep: transparent;
+	--pb-focus: var(--bs-emphasis-color);    /* one focus look for every control */
+	--pb-focus-border: var(--pb-focus);
+	--pb-focus-ring: 0 0 0 .25rem color-mix(in srgb, var(--pb-focus) 12%, transparent);
+	--pb-link: var(--bs-body-color);
+}
+
+@media (max-width: 767.98px) {
+	:where([data-layout]) {
+		--pb-page: 1rem;
+	}
+}
+
+[data-layout] body {
+	font-size: var(--pb-fs);
+}
+
+[data-layout] a {
+	color: var(--pb-link);
+}
+
+[data-layout] a:hover {
+	color: color-mix(in srgb, var(--pb-link) 70%, var(--bs-body-bg));
+}
+
+/* links styled as buttons keep the button colours */
+[data-layout] a.btn {
+	color: var(--bs-btn-color);
+}
+
+[data-layout] a.btn:hover {
+	color: var(--bs-btn-hover-color);
+}
+
+/* no colour: info messages, switch and menus in neutral tones; the logo is
+ * img/icon-mono.svg, the default one in grey, so another logo keeps its colours */
+
+[data-layout] .alert-info {
+	--bs-alert-color: var(--bs-body-color);
+	--bs-alert-bg: var(--pb-surface);
+	--bs-alert-border-color: var(--pb-sep);
+	--bs-alert-link-color: var(--bs-body-color);
+}
+
+/* menu and panel toggles: a chevron as on the selects, turned when open;
+ * open is not the same as checked */
+[data-layout] .dropdown-toggle::after,
+[data-layout] .pb-toggle::after {
+	content: "";
+	width: .4375rem;
+	height: .4375rem;
+	margin: -.25rem 0 0 .25rem;
+	vertical-align: middle;
+	border: 0;
+	border-right: 1.5px solid;
+	border-bottom: 1.5px solid;
+	transform: rotate(45deg);
+	transition: transform .2s ease-out, margin .2s ease-out;
+}
+
+[data-layout] [aria-expanded=true]::after {
+	margin-top: .25rem;
+	transform: rotate(225deg);
+}
+
+[data-layout] .btn-pb.show {
+	color: var(--bs-body-color);
+	background-color: var(--pb-hover);
+	border-color: var(--pb-line);
+}
+
+/* attachments: the toggle opens a drop zone above the action line, as an
+ * accordion; js/splitview.js lists the files, each with a bin to remove it */
+[data-layout]:has(#attach.hidden) .pb-attach-toggle,
+[data-layout] .split-remove-all {
+	display: none;
+}
+
+[data-layout] .pb-card-foot #attach {
+	flex: 1 0 100%;
+}
+
+[data-layout] .pb-sheet:has(+ #attach) {
+	margin-bottom: var(--pb-gap);
+}
+
+[data-layout] .pb-sheet + #attach .split-drop-inner {
+	margin: 0 var(--pb-gap) var(--pb-gap);
+}
+
+/* the attachment toggle is on while the drop zone is open; with files in it,
+ * it stays open and the toggle cannot close it */
+[data-layout] .pb-attach-toggle[aria-expanded=true],
+[data-layout]:has(.split-file) .pb-attach-toggle {
+	color: var(--pb-active-fg);
+	background-color: var(--pb-active-bg);
+	border-color: var(--pb-active-bg);
+}
+
+[data-layout]:has(.split-file) .pb-attach-toggle {
+	pointer-events: none;
+}
+
+[data-layout] #pb-attach-panel:has(.split-file) {
+	display: block;
+}
+
+/* preview: the drop zone steps back, the attachments show below the text */
+[data-layout]:has(#messagepreview.active) #attach {
+	display: none;
+}
+
+[data-layout] #attachmentPreview {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: wrap;
+	flex-direction: row;
+	align-items: flex-start;
+	order: 2;
+	gap: var(--pb-gap);
+	padding: 0 1.5rem 1.25rem;
+	text-align: start;
+}
+
+/* attachments of a document: one download chip per file, above the images */
+[data-layout] .pb-sheet > #attachment:not(.hidden) {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: wrap;
+	order: 1;
+	gap: .5rem;
+	padding: 1rem 1.5rem 1.25rem;
+}
+
+[data-layout] .pb-file {
+	display: contents;
+}
+
+[data-layout] .pb-file .btn {
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+[data-layout] #attachmentPreview img,
+[data-layout] #attachmentPreview .pdfPreview {
+	margin: 0;
+}
+
+/* with attachments the text takes its own height, the attachments the rest */
+[data-layout] .pb-sheet:has(> #attachmentPreview:not(.hidden), > #attachment:not(.hidden)) > #prettymessage,
+[data-layout] .pb-sheet:has(> #attachmentPreview:not(.hidden), > #attachment:not(.hidden)) > #plaintext,
+[data-layout] .pb-sheet:has(> #attachmentPreview:not(.hidden), > #attachment:not(.hidden)) > #placeholder {
+	flex: 0 0 auto;
+	min-height: 0;
+}
+
+[data-layout] .pb-sheet > #attachmentPreview:not(.hidden) {
+	flex: 1 1 auto;
+	align-content: flex-start;
+}
+
+[data-layout] #attachmentPreview > * {
+	max-width: 100%;
+	max-height: 20rem;
+	padding: .25rem;
+	background: var(--pb-field);
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: var(--pb-radius);
+}
+
+/* files dragged over the page: no overlay over the window, the drop zone opens
+ * and shows that it takes them */
+[data-layout] #dropzone {
+	display: none !important;
+}
+
+[data-layout]:has(#dropzone:not(.hidden)) #pb-attach-panel {
+	display: block;
+}
+
+[data-layout]:has(#dropzone:not(.hidden)) .split-drop-inner {
+	background: var(--pb-hover);
+	border-style: solid;
+	border-color: var(--pb-focus-border);
+	box-shadow: var(--pb-focus-ring);
+}
+
+[data-layout] .split-drop-inner {
+	transition: background-color .2s ease-out, border-color .2s ease-out, box-shadow .2s ease-out;
+}
+
+[data-layout] .split-drop-inner {
+	position: relative;
+	display: grid;
+	gap: var(--pb-gap);
+	padding: var(--pb-gap);
+	background: var(--pb-field);
+	border: var(--bs-border-width) dashed var(--pb-line);
+	border-radius: var(--pb-radius);
+}
+
+/* no yellow flash when files are added or removed or a comment is posted,
+ * the list and the thread show the change */
+[data-layout] #filewrap,
+[data-layout] .comment,
+[data-layout] .highlight {
+	background-color: transparent;
+	transition: none;
+}
+
+[data-layout] #commentcontainer > article.comment.highlight {
+	background-color: var(--pb-field);
+}
+
+[data-layout] .split-drop-prompt {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .625rem;
+	padding: 1rem;
+	font-size: var(--pb-fs-s);
+	color: var(--pb-label);
+	cursor: pointer;
+}
+
+[data-layout] .split-drop-prompt:hover {
+	color: var(--bs-body-color);
+}
+
+[data-layout] .split-filelist {
+	display: grid;
+	gap: .25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+[data-layout] .split-filelist:empty {
+	display: none;
+}
+
+[data-layout] .split-file {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	padding: .25rem .25rem .25rem .375rem;
+	background: var(--pb-surface);
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .split-file-thumb {
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	font-size: .5625rem;
+	font-weight: 600;
+	object-fit: cover;
+	background: var(--pb-field);
+	border-radius: calc(var(--pb-radius) - 2px);
+}
+
+[data-layout] .split-file-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+[data-layout] .split-file-size {
+	font-size: var(--pb-fs-s);
+	color: var(--pb-label);
+}
+
+[data-layout] .split-file-remove {
+	--bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z'/%3e%3cpath d='M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z'/%3e%3c/svg%3e");
+	width: var(--pb-h);
+	height: var(--pb-h);
+	padding: 0;
+	background-size: 1rem;
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .split-file-remove:hover {
+	background-color: var(--pb-hover);
+}
+
+[data-layout] .form-control::file-selector-button {
+	background: var(--pb-surface);
+}
+
+/* menus (language, template, attachment): same type, lines and corners as the controls */
+[data-layout] .dropdown-menu {
+	--bs-dropdown-font-size: var(--pb-fs);
+	--bs-dropdown-border-color: var(--pb-line);
+	--bs-dropdown-border-radius: var(--bs-border-radius-lg);
+	--bs-dropdown-padding-x: .25rem;
+	--bs-dropdown-padding-y: .25rem;
+	--bs-dropdown-item-padding-x: .75rem;
+	--bs-dropdown-item-padding-y: .375rem;
+	--bs-dropdown-item-border-radius: var(--pb-radius);
+	--bs-dropdown-link-hover-bg: var(--pb-hover);
+	--bs-dropdown-link-active-color: var(--pb-active-fg);
+	--bs-dropdown-link-active-bg: var(--pb-active-bg);
+	max-height: 60vh;
+	overflow-y: auto;
+	box-shadow: 0 .5rem 1.5rem color-mix(in srgb, var(--bs-emphasis-color) 8%, transparent);
+}
+
+/* controls */
+
+[data-layout] .btn:not(.btn-sm),
+[data-layout] .form-select,
+[data-layout] .form-control:not(textarea),
+[data-layout] .input-group-text {
+	height: var(--pb-h);
+	padding-top: 0;
+	padding-bottom: 0;
+	font-size: var(--pb-fs);
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .btn:not(.btn-sm) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem;
+}
+
+/* focus: the same edge and ring on buttons, fields, field groups and editor;
+ * the ring grows outward */
+[data-layout] .btn,
+[data-layout] .form-control,
+[data-layout] .form-select,
+[data-layout] .input-group,
+[data-layout] .pb-sheet {
+	transition: border-color .2s ease-out, box-shadow .2s ease-out, background-color .15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout] * {
+		transition: none !important;
+	}
+
+	[data-layout] #loadingindicator::before {
+		animation-duration: 2.4s;
+	}
+}
+
+[data-layout] .btn {
+	--bs-btn-focus-box-shadow: var(--pb-focus-ring);
+}
+
+[data-layout] .btn:focus-visible,
+[data-layout] .btn-check:focus-visible + .btn {
+	border-color: var(--pb-focus-border);
+}
+
+[data-layout] .form-select:focus,
+[data-layout] .form-control:focus {
+	border-color: var(--pb-focus-border);
+	box-shadow: var(--pb-focus-ring);
+}
+
+[data-layout] .form-select,
+[data-layout] .form-control:not(textarea),
+[data-layout] .input-group-text {
+	background-color: var(--pb-field);
+	/* Bootstrap clips form fields to the padding box; with the transparent
+	 * border that shows 1px of the card around them, so fields looked lower
+	 * than the buttons next to them */
+	background-clip: border-box;
+	border-color: var(--pb-line);
+}
+
+[data-layout] .input-group-text {
+	gap: .5rem;
+	color: var(--pb-label);
+}
+
+[data-layout] .input-group {
+	flex-wrap: nowrap;
+}
+
+/* a field with its icons and buttons is one field: one frame, thin dividers,
+ * the focus edge around all of it */
+[data-layout] .input-group:has(> .form-control, > .form-select) {
+	height: var(--pb-h);
+	background: var(--pb-field);
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > * {
+	height: 100%;
+	margin: 0 !important;
+	background-color: transparent;
+	border: 0;
+	border-radius: 0 !important;
+	box-shadow: none;
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > :not(:first-child) {
+	border-inline-start: var(--bs-border-width) solid var(--pb-line);
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > .input-group-text + * {
+	border-inline-start: 0;
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > .input-group-text {
+	padding-inline-end: 0;
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > :first-child {
+	border-start-start-radius: calc(var(--pb-radius) - var(--bs-border-width)) !important;
+	border-end-start-radius: calc(var(--pb-radius) - var(--bs-border-width)) !important;
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > :last-child {
+	border-start-end-radius: calc(var(--pb-radius) - var(--bs-border-width)) !important;
+	border-end-end-radius: calc(var(--pb-radius) - var(--bs-border-width)) !important;
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > .btn:hover {
+	background-color: var(--pb-hover);
+}
+
+[data-layout] .input-group:has(> .form-control:focus, > .form-select:focus) {
+	border-color: var(--pb-focus-border);
+	box-shadow: var(--pb-focus-ring);
+}
+
+[data-layout] .input-group:has(> .form-control, > .form-select) > .btn:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--pb-focus-border);
+}
+
+[data-layout] .pb-sheet:has(> #message:focus) {
+	border-color: var(--pb-focus-border);
+	box-shadow: var(--pb-focus-ring);
+}
+
+/* soft button in field colour: top bar, toggles, password buttons */
+[data-layout] .btn-pb {
+	--bs-btn-color: var(--bs-body-color);
+	--bs-btn-bg: var(--pb-field);
+	--bs-btn-border-color: var(--pb-line);
+	--bs-btn-hover-color: var(--bs-body-color);
+	--bs-btn-hover-bg: var(--pb-hover);
+	--bs-btn-hover-border-color: var(--pb-line);
+	--bs-btn-active-color: var(--pb-active-fg);
+	--bs-btn-active-bg: var(--pb-active-bg);
+	--bs-btn-active-border-color: var(--pb-active-bg);
+	padding-right: .875rem;
+	padding-left: .875rem;
+}
+
+/* on the page ground (top bar, messages) buttons take the surface colour */
+[data-layout] #topbar .btn-pb,
+[data-layout] #messages .btn-pb {
+	--bs-btn-bg: var(--pb-surface);
+}
+
+[data-layout] .btn-pb.btn-icon {
+	width: var(--pb-h);
+	padding: 0;
+	flex: 0 0 auto;
+}
+
+/* "burn after reading" and "open discussion" exclude each other; privatebin.js
+ * marks the one that is off with .buttondisabled, a click still switches */
+[data-layout] .buttondisabled .btn-pb {
+	color: var(--pb-label);
+	opacity: .55;
+}
+
+[data-layout] .buttondisabled .btn-pb:hover {
+	opacity: .85;
+}
+
+[data-layout] .btn-check:checked + .btn-pb {
+	color: var(--pb-active-fg);
+	background-color: var(--pb-active-bg);
+	border-color: var(--pb-active-bg);
+}
+
+/* the theme switch shows its state by the icon (moon/sun), not by a filled button */
+[data-layout] #bd-theme:checked + .btn-pb {
+	color: var(--bs-body-color);
+	background-color: var(--pb-field);
+	border-color: var(--pb-line);
+}
+
+[data-layout] .pb-theme-dark,
+[data-layout][data-bs-theme=dark] .pb-theme-light {
+	display: none;
+}
+
+[data-layout][data-bs-theme=dark] .pb-theme-dark {
+	display: inline;
+}
+
+[data-layout] .btn-primary,
+[data-layout] .btn-success,
+[data-layout] .btn-danger {
+	--bs-btn-color: var(--pb-accent-text);
+	--bs-btn-bg: var(--pb-accent);
+	--bs-btn-border-color: var(--pb-accent);
+	--bs-btn-hover-color: var(--pb-accent-text);
+	--bs-btn-hover-bg: var(--pb-accent-hover);
+	--bs-btn-hover-border-color: var(--pb-accent-hover);
+	--bs-btn-active-color: var(--pb-accent-text);
+	--bs-btn-active-bg: var(--pb-accent-hover);
+	--bs-btn-active-border-color: var(--pb-accent-hover);
+	--bs-btn-disabled-color: var(--pb-accent-text);
+	--bs-btn-disabled-bg: var(--pb-accent);
+	--bs-btn-disabled-border-color: var(--pb-accent);
+	padding-right: 1.125rem;
+	padding-left: 1.125rem;
+	font-weight: 500;
+}
+
+/* "see it once" question: the sheet is covered by a fine hatching in the
+ * colours of the page, the question in the middle, until the reader decides */
+[data-layout] body.modal-open:has(#loadconfirmmodal.show) {
+	padding-right: 0 !important;
+	overflow: auto !important;
+}
+
+[data-layout] .pb-sheet {
+	position: relative;
+}
+
+[data-layout] #loadconfirmmodal {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	align-items: center;
+	justify-content: center;
+	height: auto;
+	padding: 1.5rem;
+	overflow: auto;
+	background:
+		repeating-linear-gradient(-45deg, color-mix(in srgb, var(--bs-emphasis-color) 5%, transparent) 0 1px, transparent 1px .5rem),
+		var(--pb-field);
+}
+
+[data-layout] #loadconfirmmodal.show {
+	display: flex !important;
+}
+
+[data-layout] #loadconfirmmodal .modal-dialog {
+	position: static; /* the close button aligns to the sheet */
+	width: 100%;
+	max-width: 24rem;
+	margin: 0;
+	transform: none;
+}
+
+[data-layout] #loadconfirmmodal .modal-content {
+	position: static;
+	align-items: center;
+	gap: 1rem;
+	padding: 0;
+	text-align: center;
+	background: none;
+	border: 0;
+}
+
+[data-layout] #loadconfirmmodal .modal-header,
+[data-layout] #loadconfirmmodal .modal-body {
+	display: contents;
+}
+
+[data-layout] .pb-secret-icon {
+	display: grid;
+	place-items: center;
+	width: 3.5rem;
+	height: 3.5rem;
+	background: var(--pb-field);
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: 50%;
+}
+
+[data-layout] #loadconfirmmodal .modal-title {
+	margin-bottom: .5rem;
+	font-size: var(--pb-fs);
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+/* close: a button like the others, so it stands out on the hatching */
+[data-layout] #loadconfirmmodal .btn-close {
+	position: absolute;
+	top: var(--pb-gap);
+	right: var(--pb-gap);
+	box-sizing: border-box;
+	width: var(--pb-h);
+	height: var(--pb-h);
+	margin: 0;
+	padding: 0;
+	background-color: var(--pb-surface);
+	background-size: .75rem;
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: var(--pb-radius);
+	opacity: 1;
+}
+
+[data-layout] #loadconfirmmodal .btn-close:hover {
+	background-color: var(--pb-hover);
+}
+
+/* dark: a light cross instead of Bootstrap's filter, which would also invert the button */
+[data-layout][data-bs-theme=dark] #loadconfirmmodal .btn-close {
+	--bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414'/%3e%3c/svg%3e");
+	filter: none;
+}
+
+/* dialogs: centred, wide, the corners of the controls, no colour */
+[data-layout] .modal {
+	--bs-modal-width: 36rem;
+	--bs-backdrop-opacity: .35;
+}
+
+[data-layout] .modal-content {
+	border: 0;
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .modal-header {
+	align-items: flex-start;
+	gap: 1rem;
+	padding: 1.25rem 1.25rem 0;
+	border-bottom: 0;
+}
+
+[data-layout] .modal-title {
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+[data-layout] .btn-close {
+	flex: 0 0 auto;
+	margin: 0 0 0 auto;
+	--bs-btn-close-focus-shadow: var(--pb-focus-ring);
+}
+
+[data-layout] .modal-body {
+	padding: 1.25rem;
+}
+
+/* dialog buttons: a row at the end, the main action last and filled */
+[data-layout] .pb-dialog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--pb-gap);
+}
+
+[data-layout] .pb-dialog-actions .btn {
+	white-space: nowrap;
+}
+
+[data-layout] #qrcode-display {
+	display: grid;
+	place-items: center;
+}
+
+/* segment: Editor/Preview and Format, a btn-group of btn-check radios */
+[data-layout] .pb-segment {
+	display: inline-flex;
+	gap: 2px;
+	height: var(--pb-h);
+	padding: 2px;
+	background: var(--pb-field);
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .pb-segment > .btn {
+	height: 100%;
+	margin: 0;
+	padding: 0 .75rem;
+	font-size: var(--pb-fs-s);
+	color: var(--bs-body-color);
+	background: transparent;
+	border: 0;
+	/* !important: .btn-group drops the inner corners otherwise */
+	border-radius: calc(var(--pb-radius) - 2px) !important;
+}
+
+[data-layout] .pb-segment > .btn:hover {
+	background: var(--pb-hover);
+}
+
+[data-layout] .pb-segment > .btn-check:checked + .btn,
+[data-layout] .pb-segment > .btn.active {
+	color: var(--pb-active-fg);
+	background: var(--pb-active-bg);
+}
+
+/* top bar: only app chrome */
+[data-layout] #topbar {
+	padding: var(--pb-page) var(--pb-page) 0;
+	background: transparent;
+	border-bottom: var(--bs-border-width) solid var(--pb-sep);
+}
+
+[data-layout] #topbar .navbar-brand {
+	display: flex;
+	align-items: center;
+	gap: .625rem;
+	margin: 0;
+	padding: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: var(--bs-body-color);
+	text-decoration: none;
+}
+
+[data-layout] #topbar .navbar-brand img {
+	width: var(--pb-logo-width);
+	height: var(--pb-logo-height);
+}
+
+/* loading: a small spinner, the text only for screen readers */
+[data-layout] #loadingindicator {
+	display: flex;
+	align-items: center;
+	padding: 0;
+	font-size: 0;
+	color: var(--pb-label);
+}
+
+[data-layout] #loadingindicator.hidden {
+	display: none;
+}
+
+[data-layout] #loadingindicator svg {
+	display: none;
+}
+
+[data-layout] #loadingindicator::before {
+	content: "";
+	width: 1.125rem;
+	height: 1.125rem;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: pb-spin .8s linear infinite;
+}
+
+@keyframes pb-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+[data-layout] main {
+	display: flex;
+	flex-direction: column;
+	padding: var(--pb-page);
+}
+
+/* the card fills the height of the window, the footer stays at the bottom;
+ * editor and views grow with it */
+[data-layout] .pb-layout {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+}
+
+[data-layout] #composer {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+}
+
+[data-layout] #composer .pb-sheet {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+}
+
+[data-layout] #composer .pb-sheet > * {
+	flex: 1 1 auto;
+}
+
+/* footer: small, name and version next to the description */
+[data-layout] footer {
+	padding: 1rem var(--pb-page) 1.25rem;
+	font-size: .6875rem;
+	line-height: 1.5;
+	color: var(--bs-secondary-color);
+}
+
+[data-layout] .pb-footer {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: .25rem 2rem;
+}
+
+[data-layout] .pb-footer p,
+[data-layout] .pb-footer-name {
+	margin: 0;
+}
+
+[data-layout] .pb-footer strong {
+	font-weight: 600;
+	color: var(--bs-body-color);
+}
+
+@media (max-width: 767.98px) {
+	[data-layout] .pb-footer {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* card: frame in surface colour, text sheet in field colour */
+[data-layout] .pb-card {
+	background: var(--pb-surface);
+	border: var(--bs-border-width) solid var(--pb-sep);
+	border-radius: var(--bs-border-radius-lg);
+}
+
+[data-layout] .pb-card-head,
+[data-layout] .pb-card-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pb-gap);
+	padding: var(--pb-gap);
+}
+
+[data-layout] .pb-card-head #formatter {
+	margin-inline-start: auto;
+}
+
+[data-layout] .pb-card-foot #sendbutton {
+	margin-inline-start: auto;
+}
+
+/* options: inline from 1200px, below that a collapsible block under the
+ * row of the Options toggle and the create button */
+[data-layout] .pb-options-toggle {
+	display: none;
+}
+
+@media (min-width: 1200px) {
+	[data-layout] .pb-card-foot .pb-options-toggle {
+		display: none !important;
+	}
+
+	[data-layout] #pb-options {
+		display: contents !important;
+	}
+}
+
+@media (max-width: 1199.98px) {
+	[data-layout] .pb-options-toggle {
+		display: inline-flex;
+		flex: 1 1 auto;
+		justify-content: space-between;
+	}
+
+	[data-layout] #composer .pb-card-foot #sendbutton {
+		flex: 0 0 auto;
+	}
+
+	[data-layout] #pb-options {
+		order: 3;
+		flex: 0 0 100%;
+	}
+
+	[data-layout] #pb-options.show,
+	[data-layout] #pb-options.collapsing {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: var(--pb-gap);
+	}
+
+	[data-layout] #pb-options > *,
+	[data-layout] #pb-options .input-group {
+		width: 100% !important;
+	}
+
+	[data-layout] #pb-options > .btn,
+	[data-layout] #pb-options #attach > .btn,
+	[data-layout] #pb-options .btn-check + .btn {
+		width: 100%;
+		justify-content: flex-start;
+	}
+}
+
+/* card header below 640px: view and format switches stacked, full width */
+@media (max-width: 639.98px) {
+	[data-layout] .pb-card-head > .pb-segment,
+	[data-layout] .pb-card-head #formatter {
+		flex: 1 1 100%;
+		width: 100%;
+		margin-inline-start: 0;
+	}
+
+	[data-layout] .pb-card-head .pb-segment {
+		display: flex;
+		width: 100%;
+	}
+
+	[data-layout] .pb-card-head .pb-segment > .btn {
+		flex: 1 1 0;
+		padding: 0 .5rem;
+	}
+
+	[data-layout] #copyLink,
+	[data-layout] .pb-card-head #copyShortcutHint {
+		flex: 1 1 100%;
+	}
+
+	[data-layout] .pb-card-head #copyShortcutHintBtn {
+		width: 100%;
+	}
+}
+
+[data-layout] .pb-sheet {
+	min-height: calc(var(--pb-editor-h) + 2 * var(--bs-border-width));
+	margin: 0 var(--pb-gap);
+	overflow: hidden;
+	background: var(--pb-field);
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: var(--pb-radius);
+}
+
+[data-layout] .pb-sheet:last-child {
+	margin-bottom: var(--pb-gap);
+}
+
+/* in the view of a document, the empty parts of the create form go away */
+[data-layout]:not([data-layout=card][data-page=document]) .pb-card-head:not(:has(> :not(.hidden))),
+[data-layout] .pb-card-foot:has(> #sendbutton.hidden),
+[data-layout] #composer:not(:has(.pb-sheet > :not(.hidden, .modal:not(.show)))),
+[data-layout] #options-panel:not(:has(#sendbutton:not(.hidden), #copyShortcutHint:not(.hidden), #clonebutton:not(.hidden))) {
+	display: none;
+}
+
+[data-layout]:not([data-layout=card][data-page=document]) .pb-card-head:not(:has(> :not(.hidden))) + .pb-sheet {
+	margin-top: var(--pb-gap);
+}
+
+[data-layout] .pb-sheet:has(+ .pb-card-foot > #sendbutton.hidden) {
+	margin-bottom: var(--pb-gap);
+}
+
+[data-layout] #message {
+	display: block;
+	width: 100%;
+	height: var(--pb-editor-h);
+	min-height: 10rem;
+	padding: var(--pb-text-inset);
+	font-family: var(--bs-font-monospace);
+	font-size: var(--pb-text-fs);
+	line-height: var(--pb-text-lh);
+	color: var(--bs-body-color);
+	background: transparent;
+	border: 0;
+	border-radius: var(--pb-radius);
+	box-shadow: none;
+	resize: vertical;
+}
+
+/* the preview fills the sheet, the Markdown typography above stays */
+[data-layout] #plaintext {
+	width: 100%;
+	max-width: none;
+	min-height: var(--pb-editor-h);
+	margin: 0;
+	padding: var(--pb-text-inset);
+	font-size: var(--pb-text-fs);
+	line-height: var(--pb-text-lh);
+}
+
+/* source code and plain text preview: same height as the editor, no jump between the tabs */
+[data-layout] #prettymessage {
+	min-height: var(--pb-editor-h);
+}
+
+[data-layout] #prettyprint {
+	margin: 0;
+	padding: var(--pb-text-inset);
+	background: transparent;
+	border: 0;
+}
+
+[data-layout] #prettyprint,
+[data-layout] #prettyprint code,
+[data-layout] #prettyprint li {
+	font-size: var(--pb-text-fs);
+	line-height: var(--pb-text-lh);
+}
+
+/* source code starts where the text does in the editor, without line numbers */
+[data-layout] #prettyprint ol {
+	padding-left: 0;
+	list-style: none;
+}
+
+[data-layout] #placeholder {
+	min-height: var(--pb-editor-h);
+}
+
+[data-layout] #placeholder {
+	padding: var(--pb-text-inset);
+	color: var(--bs-secondary-color);
+}
+
+/* document view: its actions in the card head, delete and copy at the end;
+ * delete only right after creating the document, while its link is shown */
+[data-layout]:has(#pastesuccess.hidden) #deletelink {
+	display: none;
+}
+
+[data-layout]:has(#pastesuccess.hidden) .pb-card-head #copyShortcutHint {
+	margin-inline-start: auto;
+}
+
+[data-layout] #deletelink {
+	margin-inline-start: 0;  /* common.css spaces it for the old layout */
+	color: inherit;
+}
+
+/* in the side panel delete and copy come first, they are shown first;
+ * in the card head they sit at the end */
+[data-layout] .pb-card-head #deletelink,
+[data-layout] .pb-card-head #copyShortcutHint {
+	order: 1;
+}
+
+[data-layout] .pb-card-head #deletelink {
+	margin-inline-start: auto;
+}
+
+/* the link is pre-selected, the shortcut hint is not needed */
+[data-layout] #copyhint {
+	display: none;
+}
+
+/* success, warnings and errors: inverted, so they stand out without colour */
+[data-layout] #pastesuccess .alert,
+[data-layout] .alert-success,
+[data-layout] .alert-warning,
+[data-layout] .alert-danger {
+	--bs-alert-color: var(--bs-body-bg);
+	--bs-alert-bg: var(--bs-emphasis-color);
+	--bs-alert-border-color: var(--bs-emphasis-color);
+	--bs-alert-link-color: var(--bs-body-bg);
+}
+
+[data-layout] #pastesuccess .alert {
+	padding: var(--pb-gap) var(--pb-gap) var(--pb-gap) 1rem;
+}
+
+[data-layout] #pastesuccess a {
+	color: inherit;
+}
+
+/* as everywhere: the button a little lighter than its ground, the outline
+ * with the same contrast as on a light ground */
+/* a document that cannot be loaded: the message with a button to start a new one */
+[data-layout] .pb-error-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem var(--pb-gap);
+	margin-bottom: 1rem;
+	padding: var(--pb-gap) var(--pb-gap) var(--pb-gap) 1rem;
+	color: var(--bs-body-bg);
+	background: var(--bs-emphasis-color);
+	border-radius: var(--bs-border-radius);
+}
+
+[data-layout] .pb-error-row:has(> #errormessage.hidden) {
+	display: none;
+}
+
+[data-layout] .pb-error-row > #errormessage {
+	flex: 1 1 20rem;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+[data-layout]:not([data-page=document]) .pb-error-row > .reloadlink {
+	display: none;
+}
+
+[data-layout] #pastesuccess .btn-pb,
+[data-layout] #messages .pb-error-row .btn-pb {
+	--bs-btn-color: var(--bs-body-bg);
+	--bs-btn-bg: color-mix(in srgb, var(--bs-body-bg) 12%, var(--bs-emphasis-color));
+	--bs-btn-border-color: color-mix(in srgb, var(--bs-body-bg) 24%, var(--bs-emphasis-color));
+	--bs-btn-hover-color: var(--bs-body-bg);
+	--bs-btn-hover-bg: color-mix(in srgb, var(--bs-body-bg) 20%, var(--bs-emphasis-color));
+	--bs-btn-hover-border-color: color-mix(in srgb, var(--bs-body-bg) 32%, var(--bs-emphasis-color));
+	--bs-btn-active-color: var(--bs-emphasis-color);
+	--bs-btn-active-bg: var(--bs-body-bg);
+	--bs-btn-active-border-color: var(--bs-body-bg);
+	--pb-focus: var(--bs-body-bg);
+	--pb-focus-border: var(--pb-focus);
+	--pb-focus-ring: 0 0 0 .25rem color-mix(in srgb, var(--pb-focus) 12%, transparent);
+}
+
+/* selection: a neutral grey that works on light, dark and black grounds */
+[data-layout] ::selection {
+	color: inherit;
+	background: color-mix(in srgb, #888 45%, transparent);
+}
+
+/* icons in messages sit on the middle of the text line */
+[data-layout] .alert svg,
+[data-layout] .pb-alert-note svg {
+	flex: none;
+	vertical-align: -.1875em;
+}
+
+[data-layout] #pastesuccess .pb-alert-note {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	flex: 1 0 100%;
+	margin: 0;
+	font-size: var(--pb-fs-s);
+	opacity: .75;
+}
+
+[data-layout] #pastelink {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* messages without outline, as the rest of the page */
+[data-contrast=normal] .alert {
+	--bs-alert-border-color: transparent;
+}
+
+[data-layout] #passwordinput {
+	width: 14rem;
+	flex: 0 1 14rem;
+}
+
+/* document view: the actions in the side panel as one list, spaced like the options */
+[data-layout] #options-panel:has(#sendbutton.hidden) {
+	gap: .5rem;
+}
+
+/* document view: the options group of the side panel goes (.d-grid sets display with !important) */
+[data-layout] #options-panel > .d-grid:not(:has(> div:not(.hidden))) {
+	display: none !important;
+}
+
+/* in the preview the tab option has no effect: it stays in its place, dimmed */
+[data-layout] .pb-tab-option.hidden {
+	display: block !important;
+	opacity: .55;
+	pointer-events: none;
+}
+
+/* discussion: a card like the editor, the comments as a thread on a sheet */
+[data-layout] #discussion {
+	margin-top: 1rem;
+	padding: var(--pb-gap);
+	background: var(--pb-surface);
+	border-radius: var(--bs-border-radius-lg);
+}
+
+[data-layout] #discussion h4 {
+	margin: .375rem 0 var(--pb-gap);
+	font-size: var(--pb-fs);
+	font-weight: 600;
+}
+
+[data-layout] #commentcontainer {
+	display: grid;
+	gap: var(--pb-gap);
+}
+
+/* each comment a white card on the grey ground, replies inside it */
+[data-layout] .comment {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+[data-layout] #commentcontainer > article.comment {
+	padding: 1rem 1.5rem;
+	background: var(--pb-field);
+	border: var(--bs-border-width) solid var(--pb-line);
+	border-radius: var(--bs-border-radius-lg);
+}
+
+/* replies: indented, with a line along the thread */
+[data-layout] .comment .comment {
+	margin: 1rem 0 0 .875rem;
+	padding: 0 0 0 1.25rem;
+	border-left: var(--bs-border-width) solid var(--pb-line);
+}
+
+[data-layout] .commentmeta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .25rem .75rem;
+	margin-bottom: .5rem;
+}
+
+[data-layout] .commentmeta .nickname {
+	display: inline-flex;
+	align-items: center;
+	gap: .625rem;
+	font-weight: 600;
+}
+
+/* avatar: the first letter of the nickname in a black circle */
+[data-layout] .comment img.vizhash {
+	display: none;
+}
+
+[data-layout] .nickname[data-initial]::before {
+	content: attr(data-initial);
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	font-size: .75rem;
+	font-style: normal;
+	font-weight: 600;
+	color: var(--pb-active-fg);
+	background: var(--pb-active-bg);
+	border-radius: 50%;
+}
+
+[data-layout] .commentmeta .commentdate {
+	font-size: var(--pb-fs-s);
+	color: var(--bs-secondary-color);
+}
+
+[data-layout] .commentdata {
+	margin-bottom: .75rem;
+	white-space: pre-wrap;
+}
+
+[data-layout] .comment-tail {
+	margin: 0;
+}
+
+/* reply form: text, then nickname and send in one row */
+[data-layout] .reply {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--pb-gap);
+	margin: .75rem 0;
+}
+
+[data-layout] .reply > textarea,
+[data-layout] .reply > .alert {
+	grid-column: 1 / -1;
+}
+
+[data-layout] .reply > textarea {
+	min-height: 7rem;
+	padding: var(--pb-text-inset);
+	font-size: var(--pb-text-fs);
+	line-height: var(--pb-text-lh);
+}
+
+@media (max-width: 575.98px) {
+	[data-layout] .reply {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+[data-layout] .btn-secondary {
+	--bs-btn-color: var(--bs-body-color);
+	--bs-btn-bg: var(--pb-field);
+	--bs-btn-border-color: var(--pb-line);
+	--bs-btn-hover-color: var(--bs-body-color);
+	--bs-btn-hover-bg: var(--pb-hover);
+	--bs-btn-hover-border-color: var(--pb-line);
+	--bs-btn-active-color: var(--pb-active-fg);
+	--bs-btn-active-bg: var(--pb-active-bg);
+	--bs-btn-active-border-color: var(--pb-active-bg);
+}
+
+/* markdown: no colour, tables with lines and room */
+[data-layout] #plaintext blockquote {
+	border-left-color: var(--pb-line);
+}
+
+[data-layout] #plaintext blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+[data-layout] #plaintext pre {
+	box-shadow: inset 3px 0 0 var(--pb-line);
+}
+
+[data-layout] #plaintext th,
+[data-layout] #plaintext td {
+	padding: .375rem .75rem;
+	border: var(--bs-border-width) solid var(--pb-line);
+}
+
+/* side panel and card share one height */
+[data-layout=sidebar] .pb-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 20rem;
+	gap: 1rem;
+	align-items: stretch;
+}
+
+
+[data-layout=sidebar] .pb-layout:not(:has(#sendbutton:not(.hidden), #copyShortcutHint:not(.hidden), #clonebutton:not(.hidden))) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+[data-layout] #options-panel {
+	display: grid;
+	align-content: start;
+	gap: 1.5rem;
+	padding: var(--pb-gap) var(--pb-gap) 1rem;
+	background: var(--pb-surface);
+	border: var(--bs-border-width) solid var(--pb-sep);
+	border-radius: var(--bs-border-radius-lg);
+}
+
+[data-layout] #options-panel .form-label {
+	margin-bottom: .375rem;
+	font-size: var(--pb-fs-s);
+	color: var(--pb-label);
+}
+
+[data-layout] #options-panel .pb-segment {
+	display: flex;
+	width: 100%;
+}
+
+[data-layout] #options-panel .pb-segment > .btn {
+	flex: 1 1 auto;
+	padding: 0 .5rem;
+	white-space: nowrap;
+}
+
+[data-layout] #options-panel .btn-pb:not(.btn-icon) {
+	justify-content: flex-start;
+	width: 100%;
+}
+
+[data-layout] #options-panel #passwordinput {
+	width: auto;
+	flex: 1 1 auto;
+}
+
+/* document view: no empty rows of the create form in the side panel */
+[data-layout] #options-panel:has(#sendbutton.hidden) hr {
+	display: none;
+}
+
+[data-layout] #options-panel hr {
+	margin: 0;
+	border-color: var(--pb-sep);
+	opacity: 1;
+}
+
+@media (max-width: 991.98px) {
+	/* card and panel one below the other in their own height */
+	[data-layout=sidebar] .pb-layout {
+		flex: 0 0 auto;
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 767.98px) {
+	[data-layout] #password {
+		flex: 1 1 100%;
+	}
+
+	[data-layout] #passwordinput {
+		width: auto;
+		flex: 1 1 auto;
+	}
+
+	[data-layout] #composer #sendbutton {
+		flex: 1 1 100%;
+	}
+}
+
+@media (max-width: 575.98px) {
+	/* the loading message would change how the top bar wraps */
+	[data-layout] #loadingindicator {
+		display: none;
+	}
+
+	/* icon-only buttons in the top bar and the card head, the label stays for screen readers */
+	[data-layout] #topbar .pb-btn-text,
+	[data-layout] .pb-card-head .pb-btn-text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+}
+
+/* first paint: the server renders the form to create a document as it is
+ * shown later; while a document loads, the card, its head and the side panel
+ * keep the place the document takes, so nothing moves once it is shown */
+[data-page=document]:not(:has(#errormessage:not(.hidden))) #composer {
+	display: flex;
+}
+
+[data-layout=card][data-page=document] .pb-card-head {
+	box-sizing: content-box; /* padding and border come on top */
+	min-height: var(--pb-h);
+}
+
+[data-page=document]:has(#loadingindicator:not(.hidden)):not(:has(#loadconfirmmodal.show)) #remainingtime.hidden {
+	display: block !important;
+	visibility: hidden;
+}
+
+[data-layout=sidebar][data-page=document]:has(#loadingindicator:not(.hidden)) #options-panel {
+	display: grid;
+}
+
+@media (min-width: 992px) {
+	[data-layout=sidebar][data-page=document]:has(#loadingindicator:not(.hidden)) .pb-layout {
+		grid-template-columns: minmax(0, 1fr) 20rem;
+	}
+}
+
+@media (max-width: 991.98px) {
+	/* below the card: room for the heading and four buttons */
+	[data-layout=sidebar][data-page=document]:has(#loadingindicator:not(.hidden)) #options-panel {
+		min-height: calc(3.5rem + 4 * var(--pb-h) + 4rem);
+	}
+}
+
+@media (max-width: 639.98px) {
+	/* the copy button has a row of its own, below the other buttons */
+	[data-layout=card][data-page=document] .pb-card-head {
+		min-height: calc(2 * var(--pb-h) + var(--pb-gap));
+	}
+
+	[data-layout=card] .pb-card-head:not(:has(#clonebutton:not(.hidden))) #copyShortcutHint {
+		margin-top: calc(var(--pb-h) + var(--pb-gap));
+	}
+}
+
+/* the hint for scripts that do not load takes no room and shows up late */
+[data-layout] #noscript.noscript-hide {
+	position: fixed;
+	inset: auto var(--pb-page) var(--pb-page);
+	z-index: 1080;
+	margin: 0;
+	opacity: 0;
+	animation: pb-late 0s 3s forwards;
+}
+
+@keyframes pb-late {
+	to {
+		opacity: 1;
+	}
+}
+
+/* high contrast: visible lines on controls and between areas, labels in full
+ * text colour, clear focus outline. --bs-secondary-color gives about 4.7:1 on
+ * white, so control borders meet WCAG 1.4.11 (3:1 for non-text contrast). */
+:where([data-layout][data-contrast=high]) {
+	--pb-line: var(--bs-secondary-color);
+	--pb-sep: var(--bs-border-color);
+	--pb-surface: var(--bs-tertiary-bg);
+	--pb-label: var(--bs-body-color);
+}
+
+[data-contrast=high] .pb-card-head {
+	border-bottom: var(--bs-border-width) solid var(--pb-sep);
+}
+
+[data-contrast=high] .pb-card-foot {
+	border-top: var(--bs-border-width) solid var(--pb-sep);
+}
+
+[data-contrast=high] .pb-sheet {
+	margin: var(--pb-gap);
+}
+
+[data-contrast=high] .btn-pb:hover,
+[data-contrast=high] .form-select:hover,
+[data-contrast=high] .form-control:not(textarea):hover {
+	border-color: var(--bs-emphasis-color);
+}
+
+[data-contrast=high] .btn:focus-visible,
+[data-contrast=high] .btn-check:focus-visible + .btn,
+[data-contrast=high] .form-select:focus,
+[data-contrast=high] .form-control:focus,
+[data-contrast=high] .input-group:has(> .form-control:focus, > .form-select:focus),
+[data-contrast=high] #message:focus-visible {
+	outline: 2px solid var(--bs-emphasis-color);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+[data-contrast=high] #message:focus-visible {
+	outline-offset: -2px;
+}
+
+[data-contrast=high] #plaintext a {
+	text-decoration: underline;
+}
+
+/* inside a field group the outline goes around the group */
+[data-contrast=high] .input-group > .form-control:focus,
+[data-contrast=high] .input-group > .form-select:focus {
+	outline: 0;
+}

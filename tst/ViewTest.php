@@ -179,6 +179,105 @@ class ViewTest extends TestCase
         $this->assertStringNotContainsString('<script>alert', $content, 'encodes option values');
     }
 
+    private function _renderMono(string $template, array $options = [], string $operation = ''): string
+    {
+        $this->_page->assign('TEMPLATEOPTIONS', $options);
+        $this->_page->assign('OPERATION', $operation);
+        ob_start();
+        $this->_page->draw($template);
+        return ob_get_clean();
+    }
+
+    public function testMonoFocusTemplate()
+    {
+        foreach ([[], ['contrast' => 'unknown'], ['contrast' => 1]] as $options) {
+            $content = $this->_renderMono('mono', $options);
+            $this->assertMatchesRegularExpression('#<html[^>]+data-layout="card" data-contrast="normal"#', $content, 'card layout, normal contrast by default');
+        }
+        $this->assertStringContainsString('href="css/mono/mono.css?', $content, 'loads its stylesheet');
+        $this->assertMatchesRegularExpression('#<script[^>]+src="js/mono\.js\?#', $content, 'loads its script');
+        $this->assertStringNotContainsString('id="options-panel"', $content, 'no side panel');
+        $this->assertMatchesRegularExpression('#<div class="pb-card-head">.*<div id="formatter"#s', $content, 'format is in the card head');
+        $this->assertMatchesRegularExpression(
+            '#<div class="pb-card-foot">\s*<button[^>]+data-bs-target="\#pb-options"[^>]*>.*<div id="pb-options" class="pb-options collapse">.*<div id="expiration".*</div>\s*<button id="sendbutton"#s',
+            $content,
+            'options sit in a collapsible block, the create button follows it'
+        );
+        $this->assertDoesNotMatchRegularExpression('#<nav id="topbar".*id="clonebutton".*</nav>#s', $content, 'document actions are not in the top bar');
+        $this->assertMatchesRegularExpression(
+            '#<div class="pb-card-head">.*id="deletelink".*id="copyShortcutHintBtn".*id="clonebutton".*id="qrcodelink".*</div>\s*<div class="pb-sheet">#s',
+            $content,
+            'document actions, delete and copy are in the card head'
+        );
+        $this->assertMatchesRegularExpression('#<div id="pastelink"></div>\s*<button id="copyLink"#', $content, 'copy link sits in the success message');
+
+        $content = $this->_renderMono('mono', ['contrast' => 'high']);
+        $this->assertMatchesRegularExpression('#<html[^>]+data-contrast="high"#', $content, 'high contrast');
+    }
+
+    public function testMonoSideTemplate()
+    {
+        $content = $this->_renderMono('mono-sidebar');
+        $this->assertMatchesRegularExpression('#<html[^>]+data-layout="sidebar"#', $content, 'sidebar layout');
+        $this->assertStringNotContainsString('pb-card-foot', $content, 'no card footer');
+        $this->assertMatchesRegularExpression(
+            '#<aside id="options-panel"[^>]*>.*<div id="formatter".*<div id="expiration".*id="sendbutton".*id="deletelink".*id="copyShortcutHintBtn".*id="clonebutton".*</aside>#s',
+            $content,
+            'format, options, create button and document actions are in the side panel'
+        );
+        $this->assertSame(1, substr_count($content, 'id="sendbutton"'), 'create button exists once');
+        $this->assertSame(1, substr_count($content, 'id="clonebutton"'), 'clone button exists once');
+    }
+
+    public function testMonoFormatter()
+    {
+        $content = $this->_renderMono('mono');
+        $this->assertMatchesRegularExpression('#<select id="pasteFormatter" name="pasteFormatter" class="visually-hidden"#', $content, 'the select of privatebin.js stays');
+        $this->assertSame(
+            count(self::$formatters),
+            preg_match_all('#<input type="radio" class="btn-check" name="pasteFormatterChoice" id="pasteFormatter-([a-z]+)" value="\1"#', $content),
+            'one radio button per formatter'
+        );
+        $this->assertSame(1, preg_match_all('#<input type="radio"[^>]+name="pasteFormatterChoice"[^>]+checked="checked"#', $content, $matches), 'one formatter is checked');
+        $this->assertStringContainsString('value="' . self::$formatter_default . '"', $matches[0][0], 'the default formatter is checked');
+        $this->assertMatchesRegularExpression('#<button type="button" class="btn active" id="messageedit"#', $content, 'editor tab is a button');
+    }
+
+    public function testMonoFooterOption()
+    {
+        foreach ([[], ['footer' => 'unknown'], ['footer' => 'full']] as $options) {
+            $this->assertStringContainsString('id="aboutbox"', $this->_renderMono('mono', $options), 'full footer by default');
+        }
+        $content = $this->_renderMono('mono', ['footer' => 'name']);
+        $this->assertStringNotContainsString('id="aboutbox"', $content, 'no project description');
+        $this->assertMatchesRegularExpression('#<footer[^>]*>\s*<p class="pb-footer-name">[^<]+</p>\s*</footer>#', $content, 'only the name');
+    }
+
+    public function testMonoFirstState()
+    {
+        $content = $this->_renderMono('mono', [], 'view');
+        $this->assertMatchesRegularExpression('#<html[^>]+data-page="create"#', $content, 'page to create a document');
+        foreach (['formatter', 'expiration', 'burnafterreadingoption', 'opendiscussionoption', 'password', 'sendbutton', 'newbutton', 'editorTabs', 'message'] as $id) {
+            $this->assertDoesNotMatchRegularExpression('#id="' . $id . '"[^>]*class="[^"]*\bhidden\b#', $content, $id . ' is shown right away');
+        }
+        $this->assertMatchesRegularExpression('#id="loadingindicator" class="[^"]*\bhidden\b#', $content, 'nothing is loading');
+
+        $content = $this->_renderMono('mono-sidebar', [], 'read');
+        $this->assertMatchesRegularExpression('#<html[^>]+data-page="document"#', $content, 'page of a document');
+        $this->assertMatchesRegularExpression('#id="sendbutton"[^>]*class="[^"]*\bhidden\b#', $content, 'no create button');
+        $this->assertDoesNotMatchRegularExpression('#id="loadingindicator" class="[^"]*\bhidden\b#', $content, 'the document is loading');
+
+        $content = $this->_renderMono('mono', [], 'delete');
+        $this->assertMatchesRegularExpression('#<html[^>]+data-page="other"#', $content, 'other page');
+        $this->assertMatchesRegularExpression('#id="sendbutton"[^>]*class="[^"]*\bhidden\b#', $content, 'no create button');
+    }
+
+    public function testMonoTemplateEncodesOptions()
+    {
+        $content = $this->_renderMono('mono', ['contrast' => '"><script>alert(1)</script>', 'footer' => '"><script>alert(2)</script>']);
+        $this->assertStringNotContainsString('<script>alert', $content, 'does not output option values');
+    }
+
     public function testMissingTemplate()
     {
         $test = new View;
