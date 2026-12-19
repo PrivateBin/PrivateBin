@@ -310,6 +310,33 @@
     };
 
     /*
+     * Like PrivateBin's own drop handler: a single text file dropped on an
+     * empty editor is read into the paste instead of being attached. The
+     * format select mirrors PrivateBin's TopNav.setFormat, so its change
+     * handler updates the paste format like a user pick would.
+     */
+    const insertText = file => {
+        const message = byId('message');
+        const formatterSelect = byId('pasteFormatter');
+        if (!file.type.startsWith('text/') || !message || message.value.trim() !== '') {
+            return false;
+        }
+        const reader = new FileReader();
+        reader.onload = event => {
+            message.value = event.target.result;
+            const extension = file.name.split('.').pop().toLowerCase();
+            const format = extension === 'md' ? 'markdown' : (extension === 'txt' ? 'plaintext' : 'syntaxhighlighting');
+            if (formatterSelect) {
+                formatterSelect.value = format;
+                formatterSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            message.focus();
+        };
+        reader.readAsText(file);
+        return true;
+    };
+
+    /*
      * PrivateBin's own drop and paste handlers would replace the list. They
      * bail out while the attach area counts as read-only (hidden), so it is
      * hidden for the duration of the event, the files are added here and the
@@ -336,6 +363,9 @@
     document.addEventListener('drop', event => {
         const files = event.dataTransfer && event.dataTransfer.files;
         if (canAttach() && files && files.length) {
+            if (files.length === 1 && insertText(files[0])) {
+                return;
+            }
             takeOver(Array.from(files), handlesOf(event.dataTransfer));
         }
     }, true);
