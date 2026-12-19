@@ -3,10 +3,12 @@ const common = require('../common');
 const bodyTemplate = '<div id="attachmentPreview" class="col-md-12 text-center hidden"></div>' +
     '<div id="attachment" class="hidden"></div>' +
     '<div id="templates">' +
-        '<div id="attachmenttemplate" role="alert" class="attachment hidden alert alert-info">' +
-            '<span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span>' +
-            '<a class="alert-link">Download attachment</a>' +
-        '</div>' +
+        '<template id="attachmenttemplate">' +
+            '<div role="alert" class="attachment hidden alert alert-info">' +
+                '<span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span>' +
+                '<a class="alert-link">Download attachment</a>' +
+            '</div>' +
+        '</template>' +
     '</div>';
 const fc = require('fast-check');
 
@@ -55,7 +57,7 @@ describe('AttachmentViewer', function () {
                         !PrivateBin.AttachmentViewer.hasAttachment() &&
                         document.getElementById('attachment').classList.contains('hidden') &&
                         document.getElementById('attachment').children.length === 0 &&
-                        document.getElementById('attachmenttemplate').classList.contains('hidden') &&
+                        document.getElementById('attachmenttemplate').content.firstElementChild.classList.contains('hidden') &&
                         document.getElementById('attachmentPreview').classList.contains('hidden')
                     );
                     global.atob = common.atob;
@@ -129,6 +131,57 @@ describe('AttachmentViewer', function () {
                 }
             ));
         });
+
+        it(
+            'renders multiple attachments independently',
+            async function() {
+                const blobs = [];
+                document.body.innerHTML = bodyTemplate;
+                Object.defineProperty(
+                    window.URL,
+                    'createObjectURL',
+                    {
+                        configurable: true,
+                        value: function (blob) {
+                            blobs.push(blob);
+                            return 'blob:' + blob.type + '/' + blobs.length;
+                        }
+                    }
+                );
+                PrivateBin.AttachmentViewer.init();
+                PrivateBin.Model.init();
+                global.atob = common.atob;
+
+                const firstData = 'first attachment content',
+                    secondData = 'second attachment content';
+                PrivateBin.AttachmentViewer.setAttachment(
+                    'data:text/plain;base64,' + common.btoa(firstData),
+                    'first.txt'
+                );
+                PrivateBin.AttachmentViewer.setAttachment(
+                    'data:text/plain;base64,' + common.btoa(secondData),
+                    'second.txt'
+                );
+
+                const attachment = document.getElementById('attachment'),
+                    links = attachment.querySelectorAll('a.alert-link');
+                assert.strictEqual(links.length, 2, 'renders both attachments');
+                assert.strictEqual(links[0].getAttribute('download'), 'first.txt');
+                assert.strictEqual(links[1].getAttribute('download'), 'second.txt');
+                assert.notStrictEqual(links[0].href, links[1].href, 'download links point to different blobs');
+                assert.notStrictEqual(links[0].parentElement, links[1].parentElement, 'attachments are independent copies');
+
+                // both download links keep the source content intact
+                const contents = await Promise.all(blobs.map(blob => new Promise((resolve, reject) => {
+                    const reader = new window.FileReader();
+                    reader.onload = () => resolve(new Uint8Array(reader.result));
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsArrayBuffer(blob);
+                })));
+                assert.strictEqual(Buffer.from(contents[0]).toString('utf8'), firstData, 'first attachment content is unchanged');
+                assert.strictEqual(Buffer.from(contents[1]).toString('utf8'), secondData, 'second attachment content is unchanged');
+            }
+        );
 
         it(
             'sanitizes file names',
@@ -253,10 +306,12 @@ describe('AttachmentViewer', function () {
                 document.body.innerHTML = (
                     '<div id="attachment" class="hidden"></div>' +
                     '<div id="templates">' +
-                        '<div id="attachmenttemplate" role="alert" class="attachment hidden alert alert-info">' +
-                            '<span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span>' +
-                            '<a class="alert-link">Download attachment</a>' +
-                        '</div>' +
+                        '<template id="attachmenttemplate">' +
+                            '<div role="alert" class="attachment hidden alert alert-info">' +
+                                '<span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span>' +
+                                '<a class="alert-link">Download attachment</a>' +
+                            '</div>' +
+                        '</template>' +
                     '</div>'
                 );
                 // Note: attachmentPreview element is intentionally NOT created
