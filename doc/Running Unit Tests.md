@@ -83,7 +83,7 @@ and its dependencies:
 * npm
 
 Then you can use the node package manager to install the latest stable release
-of mocha and nyc (for code coverage reports) globally and jsVerify, jsdom
+of mocha and nyc (for code coverage reports) globally and fast-check, jsdom
 and jsdom-global locally:
 
 ```console
@@ -114,42 +114,21 @@ $ nyc mocha
 
 ### Property Based Unit Testing
 
-In the JavaScript unit tests we use the JSVerify library to leverage property
+In the JavaScript unit tests we use the fast-check library to leverage property
 based unit testing. Instead of artificially creating specific test cases to
 cover all relevant paths of the tested code (with the generated coverage reports
 providing means to check the tested paths), property based testing allows us to
 describe the patterns of data that are valid input.
 
-With each run of the tests, for each `jsc.property` 100 random inputs are
+With each run of the tests, for each `fc.property` 100 random inputs are
 generated and tested. For example we tell the test to generate random strings,
 which will include empty strings, numeric strings, long strings, unicode
 sequences, etc. This is great for finding corner cases that one might not think
 of when explicitly writing one test case at a time.
 
-There is another benefit, too: When an error is found, JSVerify will try to find
-the smallest, still failing test case for you and print this out including the
-associated random number generator (RNG) state, so you can reproduce it easily:
-
-```console
-[...]
-
-  30 passing (3s)
-  1 failing
-
-  1) Helper getCookie returns the requested cookie:
-     Error: Failed after 30 tests and 11 shrinks. rngState: 88caf85079d32e416b; Counterexample: ["{", "9", "9", "YD8%fT"]; [" ", "_|K:"];
-
-[...]
-```
+There is another benefit, too: When an error is found, fast-check shrinks it to
+the smallest failing counterexample and prints the associated seed, so you can
+reproduce it easily by passing `{ seed: <seed> }` to `fc.assert(...)`.
 
 Of course it may just be that you need to adjust a test case if the random
-pattern generated is ambiguous. In the above example the cookie string would
-contain two identical keys "9", something that may not be valid, but that our
-code could encounter and needs to be able to handle.
-
-After you adjusted the code of the library or the test you can rerun the test
-with the same RNG state as follows:
-
-```console
-$ nyc mocha test --jsverifyRngState 88caf85079d32e416b
-```
+pattern generated is ambiguous, or filter invalid inputs with `fc.pre(...)`.
