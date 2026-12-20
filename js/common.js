@@ -11,6 +11,7 @@ let currentCleanup = global.jsdom();
 // data API event handlers on the document when loaded, so it needs to be
 // reloaded for every new window, like privatebin.js.
 function loadBootstrap() {
+    global.CSS = window.CSS;
     delete require.cache[require.resolve('./bootstrap-5.3.8')];
     global.bootstrap = window.bootstrap = require('./bootstrap-5.3.8');
 }
@@ -80,6 +81,12 @@ exports.btoa = function(text) {
 // provides random lowercase characters from a to z
 exports.fcA2zString = function() {
     return fc.constantFrom(...a2zString);
+};
+
+// removes %s and %d placeholders from a string, including the whole run of
+// percent signs before them, so the removal can't create new ones (i.e. %%dd)
+exports.removePlaceholders = function(string) {
+    return string.replace(/%+(?=[sd])/g, '');
 };
 
 // provides random lowercase alpha numeric characters (a to z and 0 to 9)

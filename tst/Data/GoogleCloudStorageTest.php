@@ -5,6 +5,9 @@ use GuzzleHttp\Client;
 use PHPUnit\Framework\TestCase;
 use PrivateBin\Data\GoogleCloudStorage;
 
+/**
+ * @requires function Google\Cloud\Storage\StorageClient::createBucket
+ */
 class GoogleCloudStorageTest extends TestCase
 {
     private static $_client;

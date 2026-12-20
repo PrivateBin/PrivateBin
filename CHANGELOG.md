@@ -1,22 +1,37 @@
 # PrivateBin version history
 
 ## 2.1.2 (not yet released)
+* ADDED: Optional `splitview` template with the editor on top, a file drop area below and the options in a full-height side pane
+* ADDED: Buttons with the class `generate-password` fill the password field next to them with a random 20 character password, available to all templates; the `bootstrap5` and `splitview` templates have one
+* ADDED: Optional `modern` template based on the Bootstrap 5 one, use configuration `template = "modern"` to switch to it
+* ADDED: Configuration section `[template_options]` for settings of the selected template, used by the `modern` template for its logo, accent color and an additional stylesheet
+* ADDED: Translations for Vietnamese
+* CHANGED: Upgrading libraries to: zlib 1.4.0
 * CHANGED: Removed the Bootstrap 3 leftovers: its stylesheets, glyphicon fonts, unused icons and the mapping of `bootstrap-*` template names to the removed `bootstrap` template, which now fail with a "Template not found" error instead of rendering a page with missing JavaScript dependencies. Set `template = "bootstrap5"` in `cfg/conf.php`, or upgrade custom templates to Bootstrap 5.
 * CHANGED: The JavaScript requires Bootstrap 5, which it now only uses via `UiHelper`, instead of checking for it in various places
+* FIXED: Browser language detection no longer depends on the ICU library, which could pick Simplified instead of Traditional Chinese or skip Corsican, Latin and Lojban (#2078)
+* FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
+* FIXED: Devcontainer creation no longer fails when installing Mocha (#2136)
+* FIXED: Markdown headings of levels 4 to 6 in the `bootstrap5` and `modern` templates are no longer larger than level 3 (#2171)
 * FIXED: Navigation menu on small screens didn't collapse after sending or cloning a document
 * FIXED: Loading, status and comment reply messages didn't update their icons, i.e. when sending or decrypting a document or when posting a comment failed
 * FIXED: Opening the e-mail confirmation dialog again or highlighting the opened attachment menu created duplicate Bootstrap components, logging errors in the browser console
 
-## 2.1.1 (not yet released)
+## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)
-* CHANGED: Database backend now logs errors when reading comments, like it already did for comment existence checks
+* ADDED: Comments authenticate the IDs of their document and parent comment if present. Older comments without these IDs are still accepted and shown, unless the new `discussionrequireauthenticatedids` option is enabled to validate these fields (#2101)
 * CHANGED: Check `sizelimit` over full request, before attempting decoding
-* FIXED: Comments must now be unique in cipher text within a document, not reuse existing cipher texts
+* CHANGED: Database backend now logs errors when reading comments, like it already did for comment existence checks (#2100)
 * FIXED: Creating a document failed with a JavaScript error when the `discussion`, `password`, e-mail or QR code option is disabled, as the top navigation accessed the omitted elements
 * FIXED: Slovenian plural forms were stored in the wrong order, i.e. "1 uri" instead of "1 ura" for one hour (#1951)
 * FIXED: Lithuanian plural formula selected the "few" form for numbers ending in 0 above 10, i.e. "20 sekundės" instead of "20 sekundžių" (#1956)
 * FIXED: new paste button resets it to default formatter/style instead of hardcoding 'plaintext' (#2026)
+* FIXED: Comments must now be unique in cipher text within a document, not reuse existing cipher texts (#2100)
 * FIXED: Password peek button next to the password input when creating a document had no effect
+* FIXED: E-mail button sent several e-mails after being shown again or after its confirmation dialog was dismissed
+* FIXED: SVG attachment previews could turn non-ASCII characters into markup after sanitization, enabling script execution when opening the preview in a new tab
+* FIXED: SVG attachment previews use a data URL, so they no longer run in the instance's origin when opened in a new tab
+* FIXED: Password characters above U+00FF got truncated before key derivation, now passwords get UTF-8 encoded and existing documents remain readable
 
 ## 2.1.0 (2026-10-18)
 * ADDED: Added `shortenviachhoto` endpoint with an `chhoto` configuration section

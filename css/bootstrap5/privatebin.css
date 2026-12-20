@@ -90,6 +90,21 @@ html[dir="rtl"] #deletelink, html[dir="rtl"] #qrcodemodalClose {
 	font-size: 1.3rem;
 }
 
+#plaintext h4 {
+	margin: 1.5rem 0 0.75rem;
+	font-size: 1.15rem;
+}
+
+#plaintext h5 {
+	margin: 1.25rem 0 0.65rem;
+	font-size: 1.05rem;
+}
+
+#plaintext h6 {
+	margin: 1rem 0 0.5rem;
+	font-size: 0.95rem;
+}
+
 #plaintext p {
 	margin-bottom: 1.15rem;
 }
