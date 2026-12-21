@@ -227,7 +227,6 @@ class S3Storage extends AbstractData
     public function delete($pasteid)
     {
         $name = $this->_getKey($pasteid);
-        $deleted = $this->exists($pasteid);
 
         try {
             $comments = $this->_listAllObjects($name . '/discussion/');
@@ -249,10 +248,15 @@ class S3Storage extends AbstractData
             $this->_client->deleteObject([
                 'Bucket' => $this->_bucket,
                 'Key'    => $name,
+                // S3 normally treats deleting a missing object as successful. Require it to
+                // exist when this operation runs so concurrent burn-after-reading requests
+                // cannot both report a successful deletion.
+                'IfMatch' => '*',
             ]);
+            $deleted = true;
         } catch (S3Exception $e) {
-            // ignore if already deleted
-            $deleted = false;
+            // A missing object or failed conditional delete means another reader won.
+            return false;
         }
         return $deleted;
     }
