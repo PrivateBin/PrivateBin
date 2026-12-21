@@ -158,3 +158,12 @@ html[dir="rtl"] #deletelink, html[dir="rtl"] #qrcodemodalClose {
 		font-size: 15px;
 	}
 }
+
+/* Bootstrap 5 navigation */
+.pb-bootstrap5-navbar {
+    white-space: normal;
+}
+
+.pb-bootstrap5-navbar .navbar-collapse {
+    flex-wrap: wrap;
+}
