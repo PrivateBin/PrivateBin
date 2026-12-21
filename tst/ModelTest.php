@@ -389,6 +389,46 @@ class ModelTest extends TestCase
         $paste->get();
     }
 
+    public function testBurnAfterReadingPasteCanOnlyBeReadOnce()
+    {
+        $pasteData = Helper::getPastePost();
+        $pasteData['adata'][Paste::ADATA_OPEN_DISCUSSION] = 0;
+        $pasteData['adata'][Paste::ADATA_BURN_AFTER_READING] = 1;
+        $this->_model->getPaste(Helper::getPasteId())->delete();
+        $paste = $this->_model->getPaste();
+        $paste->setData($pasteData);
+        $paste->store();
+
+        $this->assertSame($pasteData['ct'], $this->_model->getPaste(Helper::getPasteId())->get()['ct']);
+        $this->assertFalse($this->_model->getPaste(Helper::getPasteId())->exists());
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionCode(64);
+        $this->_model->getPaste(Helper::getPasteId())->get();
+    }
+
+    public function testBurnAfterReadingPasteIsNotReturnedWhenDeleteFails()
+    {
+        $store = new class($this->_conf->getSection('model_options')) extends Database {
+            public function delete($pasteid)
+            {
+                return false;
+            }
+        };
+        $pasteData = Helper::getPastePost();
+        $pasteData['adata'][Paste::ADATA_OPEN_DISCUSSION] = 0;
+        $pasteData['adata'][Paste::ADATA_BURN_AFTER_READING] = 1;
+        $paste = new Paste($this->_conf, $store);
+        $paste->setData($pasteData);
+        $paste->store();
+        $reader = new Paste($this->_conf, $store);
+        $reader->setId($paste->getId());
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionCode(64);
+        $reader->get();
+    }
+
     public function testInvalidPasteFormat()
     {
         $pasteData = Helper::getPastePost();
