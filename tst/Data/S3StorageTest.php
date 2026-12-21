@@ -11,7 +11,8 @@ use PHPUnit\Framework\TestCase;
 use PrivateBin\Data\S3Storage;
 
 /**
- * @requires class Aws\S3\S3Client
+ * @requires function Aws\History::start
+ * @requires function Aws\Result::toArray
  */
 class S3StorageTest extends TestCase
 {
