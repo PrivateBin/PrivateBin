@@ -114,6 +114,9 @@ jobs:
     - name: Install Google Cloud Storage
       run: composer require google/cloud-storage
 
+    - name: Install AWS SDK
+      run: composer require aws/aws-sdk-php
+
     # testing
     - name: Run unit tests
       run: ../vendor/bin/phpunit --no-coverage --log-junit results.xml
