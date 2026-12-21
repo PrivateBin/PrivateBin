@@ -410,12 +410,15 @@ class ModelTest extends TestCase
     public function testBurnAfterReadingPasteIsNotReturnedWhenDeleteFails()
     {
         $store = new class($this->_conf->getSection('model_options')) extends Database {
+            public $failDelete = true;
+
             public function delete($pasteid)
             {
-                return false;
+                return $this->failDelete ? false : parent::delete($pasteid);
             }
         };
         $pasteData = Helper::getPastePost();
+        $pasteData['ct'] = base64_encode(random_bytes(32));
         $pasteData['adata'][Paste::ADATA_OPEN_DISCUSSION] = 0;
         $pasteData['adata'][Paste::ADATA_BURN_AFTER_READING] = 1;
         $paste = new Paste($this->_conf, $store);
@@ -424,9 +427,15 @@ class ModelTest extends TestCase
         $reader = new Paste($this->_conf, $store);
         $reader->setId($paste->getId());
 
-        $this->expectException(Exception::class);
-        $this->expectExceptionCode(64);
-        $reader->get();
+        try {
+            $reader->get();
+            $this->fail('A burn-after-reading paste with a failed delete must not be returned.');
+        } catch (Exception $e) {
+            $this->assertSame(64, $e->getCode());
+        } finally {
+            $store->failDelete = false;
+            $store->delete($paste->getId());
+        }
     }
 
     public function testInvalidPasteFormat()
