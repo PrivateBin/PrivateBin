@@ -2,11 +2,11 @@
 
 use Aws\Command;
 use Aws\History;
-use Aws\MockHandler;
 use Aws\Middleware;
+use Aws\MockHandler;
+use Aws\Result;
 use Aws\S3\Exception\S3Exception;
 use Aws\S3\S3Client;
-use Aws\Result;
 use PHPUnit\Framework\TestCase;
 use PrivateBin\Data\S3Storage;
 
