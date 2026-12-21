@@ -227,6 +227,7 @@ class S3Storage extends AbstractData
     public function delete($pasteid)
     {
         $name = $this->_getKey($pasteid);
+        $deleted = $this->exists($pasteid);
 
         try {
             $comments = $this->_listAllObjects($name . '/discussion/');
@@ -251,7 +252,9 @@ class S3Storage extends AbstractData
             ]);
         } catch (S3Exception $e) {
             // ignore if already deleted
+            $deleted = false;
         }
+        return $deleted;
     }
 
     /**
