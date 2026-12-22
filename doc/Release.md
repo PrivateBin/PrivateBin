@@ -4,7 +4,7 @@
 
 As of the PrivateBin 1.0 release we [cryptographically sign](https://git-scm.com/book/uz/v2/Git-Tools-Signing-Your-Work) our git commits and tags, so that you can verify we actually developed the software. Later, we also [started signing the release archives on GitHub](https://github.com/PrivateBin/PrivateBin/issues/219) and retroactively signed all releases from 1.0 forward.
 
-The [release workflow](/.github/workflows/release.yml) downloads both source archives for the release tag and records their digests in a signed [GitHub artifact attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations). GitHub hosts the attestation. Verifying it ties the downloaded bytes to the workflow and tag. This inline step alone does not establish the build isolation required for [SLSA Build Level 3](https://slsa.dev/spec/v1.0/levels#build-l3).
+The [release workflow](/.github/workflows/release.yml) downloads both source archives for the release tag and uses `actions/attest@v4` to record their digests in a signed [GitHub artifact attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations). GitHub hosts the attestation. Verifying it ties the downloaded bytes to the workflow and tag. This inline step alone does not establish the build isolation required for [SLSA Build Level 3](https://slsa.dev/spec/v1.0/levels#build-l3).
 
 ## Reproducible builds
 

@@ -39,8 +39,9 @@ jobs:
           wget -q "https://github.com/PrivateBin/PrivateBin/archive/refs/tags/${GITHUB_REF_NAME}.zip"
 
       - name: Attest release archives
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest@v4
         with:
+          create-storage-record: false
           subject-path: |
             ${{ github.ref_name }}.tar.gz
             ${{ github.ref_name }}.zip
