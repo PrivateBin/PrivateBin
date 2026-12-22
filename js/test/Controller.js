@@ -34,9 +34,9 @@ describe('Controller', function () {
                     <div id="attachmentPreview" class="hidden"></div>
                     <div id="discussion" class="hidden"><div id="commentcontainer"></div></div>
                     <div id="templates">
-                        <div id="commenttemplate"><div></div></div>
-                        <div id="commenttailtemplate"><button></button></div>
-                        <div id="replytemplate"><div></div></div>
+                        <template id="commenttemplate"><div></div></template>
+                        <template id="commenttailtemplate"><button></button></template>
+                        <template id="replytemplate"><div></div></template>
                     </div>
                     <div id="attach" class="hidden"></div>
                     ${loadTemplateFragment('burnafterreadingoption')}

@@ -569,29 +569,37 @@ endif;
 		</footer>
 		<div id="serverdata" class="hidden" aria-hidden="true">
 			<div id="templates">
-				<article id="commenttemplate" class="comment px-2 pb-3">
-					<div class="commentmeta">
-						<span class="nickname">name</span>
-						<span class="commentdate">0000-00-00</span>
+				<template id="commenttemplate">
+					<article class="comment px-2 pb-3">
+						<div class="commentmeta">
+							<span class="nickname">name</span>
+							<span class="commentdate">0000-00-00</span>
+						</div>
+						<div class="commentdata">c</div>
+						<button class="btn btn-secondary btn-sm"><?php echo I18n::_('Reply'); ?></button>
+					</article>
+				</template>
+				<template id="commenttailtemplate">
+					<p class="comment px-2 pb-3">
+						<button class="btn btn-secondary btn-sm"><?php echo I18n::_('Add comment'); ?></button>
+					</p>
+				</template>
+				<template id="replytemplate">
+					<div class="reply hidden">
+						<input type="text" id="nickname" class="form-control my-2" title="<?php echo I18n::_('Optional nickname…'); ?>" placeholder="<?php echo I18n::_('Optional nickname…'); ?>" />
+						<textarea id="replymessage" class="replymessage form-control" cols="80" rows="7"></textarea><br />
+						<div id="replystatus" role="alert" class="statusmessage hidden alert">
+							<svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="img/bootstrap-icons.svg#info-circle" /></svg>
+						</div>
+						<button id="replybutton" class="btn btn-secondary btn-sm"><?php echo I18n::_('Post comment'); ?></button>
 					</div>
-					<div class="commentdata">c</div>
-					<button class="btn btn-secondary btn-sm"><?php echo I18n::_('Reply'); ?></button>
-				</article>
-				<p id="commenttailtemplate" class="comment px-2 pb-3">
-					<button class="btn btn-secondary btn-sm"><?php echo I18n::_('Add comment'); ?></button>
-				</p>
-				<div id="replytemplate" class="reply hidden">
-					<input type="text" id="nickname" class="form-control my-2" title="<?php echo I18n::_('Optional nickname…'); ?>" placeholder="<?php echo I18n::_('Optional nickname…'); ?>" />
-					<textarea id="replymessage" class="replymessage form-control" cols="80" rows="7"></textarea><br />
-					<div id="replystatus" role="alert" class="statusmessage hidden alert">
-						<svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="img/bootstrap-icons.svg#info-circle" /></svg>
+				</template>
+				<template id="attachmenttemplate">
+					<div role="alert" class="hidden alert alert-info">
+						<svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="img/bootstrap-icons.svg#download" /></svg>
+						<a class="alert-link"><?php echo I18n::_('Download attachment'); ?><span></span></a>
 					</div>
-					<button id="replybutton" class="btn btn-secondary btn-sm"><?php echo I18n::_('Post comment'); ?></button>
-				</div>
-				<div id="attachmenttemplate" role="alert" class="hidden alert alert-info">
-					<svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="img/bootstrap-icons.svg#download" /></svg>
-					<a class="alert-link"><?php echo I18n::_('Download attachment'); ?><span></span></a>
-				</div>
+				</template>
 			</div>
 		</div>
 <?php
