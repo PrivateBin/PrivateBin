@@ -11,7 +11,7 @@
     "@peculiar/webcrypto": "^2.0.0",
     "eslint": "^10.17.0",
     "eslint-plugin-security": "^4.2.1",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
     "jsdom-global": "^3.0.2",
