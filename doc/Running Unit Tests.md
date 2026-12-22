@@ -50,12 +50,13 @@ $ cd PrivateBin/tst
 $ phpunit
 ```
 
-The Google Cloud Storage tests are skipped automatically when the optional
-`google/cloud-storage` package is not installed. To include Google Cloud Storage
-backend coverage, install it via Composer:
+The Google Cloud Storage and S3 tests are skipped automatically when their
+optional SDK packages, `google/cloud-storage` and `aws/aws-sdk-php`, are not
+installed. To include both storage backends in test coverage, install them via
+Composer:
 
 ```console
-$ composer require google/cloud-storage
+$ composer require google/cloud-storage aws/aws-sdk-php
 ```
 
 If you do this and want to develop further, please go into `.gitignore` and adjust it to ignore the whole
