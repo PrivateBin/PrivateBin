@@ -31,7 +31,7 @@ class Filter
      * @throws Exception
      * @return string
      */
-    public static function formatHumanReadableTime($time)
+    public static function formatHumanReadableTime(string $time): string
     {
         if (preg_match('/^(\d+) *(\w+)$/', $time, $matches) !== 1) {
             throw new Exception("Error parsing time format '$time'", 30);
@@ -54,10 +54,10 @@ class Filter
      *
      * @access public
      * @static
-     * @param  int $size
+     * @param  float $size accepts int, too; values beyond PHP_INT_MAX arrive as float
      * @return string
      */
-    public static function formatHumanReadableSize($size)
+    public static function formatHumanReadableSize(float $size): string
     {
         $iec = ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
         $i = 0;

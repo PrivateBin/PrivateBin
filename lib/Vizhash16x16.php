@@ -30,7 +30,7 @@ class Vizhash16x16
      * @access private
      * @var    array
      */
-    private $VALUES;
+    private array $VALUES = [];
 
     /**
      * index of current value
@@ -38,7 +38,7 @@ class Vizhash16x16
      * @access private
      * @var    int
      */
-    private $VALUES_INDEX;
+    private int $VALUES_INDEX = 0;
 
     /**
      * image width
@@ -46,7 +46,7 @@ class Vizhash16x16
      * @access private
      * @var    int
      */
-    private $width;
+    private int $width;
 
     /**
      * image height
@@ -54,7 +54,7 @@ class Vizhash16x16
      * @access private
      * @var    int
      */
-    private $height;
+    private int $height;
 
     /**
      * constructor
@@ -76,7 +76,7 @@ class Vizhash16x16
      * @param  string $text
      * @return string PNG data. Or empty string if GD is not available.
      */
-    public function generate($text)
+    public function generate(string $text): string
     {
         if (!function_exists('gd_info')) {
             return '';
@@ -136,7 +136,7 @@ class Vizhash16x16
      * @access private
      * @return int
      */
-    private function getInt()
+    private function getInt(): int
     {
         $v = $this->VALUES[$this->VALUES_INDEX];
         ++$this->VALUES_INDEX;
@@ -150,7 +150,7 @@ class Vizhash16x16
      * @access private
      * @return int
      */
-    private function getX()
+    private function getX(): int
     {
         return (int) ($this->width * $this->getInt() / 256);
     }
@@ -161,7 +161,7 @@ class Vizhash16x16
      * @access private
      * @return int
      */
-    private function getY()
+    private function getY(): int
     {
         return (int) ($this->height * $this->getInt() / 256);
     }
@@ -179,7 +179,7 @@ class Vizhash16x16
      * @param  array $color2
      * @return resource|\GdImage
      */
-    private function degrade($img, $direction, $color1, $color2)
+    private function degrade($img, string $direction, array $color1, array $color2)
     {
         if ($direction === 'h') {
             $size = imagesx($img);
@@ -214,7 +214,7 @@ class Vizhash16x16
      * @param  int $action
      * @param  int $color
      */
-    private function drawshape($image, $action, $color)
+    private function drawshape($image, int $action, int $color): void
     {
         switch ($action % 7) {
             case 0:
