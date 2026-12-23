@@ -36,7 +36,7 @@ describe('PasteStatus', function () {
             assert.ok(!document.getElementById('pastesuccess').classList.contains('hidden'));
         });
 
-        it('creates a notification after a successful document upload (jsc)', () => {
+        it('creates a notification after a successful document upload (property)', () => {
             fc.assert(fc.asyncProperty(
                 common.fcUrl(),
                 common.fcUrl(false),
