@@ -9,7 +9,7 @@ This PR fixes
 <!-- Concisely explain in your own words what problem this solves and why it belongs in PrivateBin. Avoid long AI-generated walls of text. -->
 
 ## Changes
-<!-- Short bullet list of the changes made. Place any screenshots at the bottom or attach them directly. -->
+<!-- Short bullet list of the changes made. Place any screenshots at the bottom. -->
 * 
 * 
 
