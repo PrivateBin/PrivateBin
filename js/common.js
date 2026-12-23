@@ -88,6 +88,7 @@ global.cleanup = function (html = '', options = {}) {
     domWindow.document.documentElement.innerHTML = html || defaultDomHtml;
     syncDomGlobals();
     loadBootstrap();
+    DOMPurify.removeAllHooks();
     delete require.cache[require.resolve('./privatebin')];
     delete require.cache[require.resolve('./legacy')];
     require('./privatebin');

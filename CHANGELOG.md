@@ -17,6 +17,7 @@
 * FIXED: Navigation menu on small screens didn't collapse after sending or cloning a document
 * FIXED: Loading, status and comment reply messages didn't update their icons, i.e. when sending or decrypting a document or when posting a comment failed
 * FIXED: Opening the e-mail confirmation dialog again or highlighting the opened attachment menu created duplicate Bootstrap components, logging errors in the browser console
+* FIXED: Source code documents were displayed without syntax highlighting colors, as the stricter sanitization removed the classes these rely on (#2138)
 
 ## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)

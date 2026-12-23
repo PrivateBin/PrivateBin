@@ -77,6 +77,65 @@ window.PrivateBin = (function () {
     };
 
     /**
+     * DOMpurify settings for the output of the syntax highlighter, which needs
+     * its lists, spans and classes. Everything else remains forbidden, to not
+     * allow styling with the classes of the template or triggering its scripts.
+     *
+     * NOTE: The key {@link purifyHtmlConfig.USE_PROFILES} **must not** be included,
+     * as otherwise `USE_PROFILES` takes precedence over {@link purifySyntaxHighlightConfig.ALLOWED_TAGS}.
+     *
+     * @see    {@link syntaxHighlightClasses} for the classes that are kept
+     * @private
+     */
+    const purifySyntaxHighlightConfig = {
+        ALLOWED_URI_REGEXP: purifyHtmlConfig.ALLOWED_URI_REGEXP,
+        ALLOWED_TAGS: ['a', 'li', 'ol', 'span'],
+        ALLOWED_ATTR: ['class', 'href'],
+        ALLOW_ARIA_ATTR: false,
+        ALLOW_DATA_ATTR: false
+    };
+
+    /**
+     * classes set by the syntax highlighter per tag: its PR_* token types on
+     * spans, plus the list and item classes it generates for line numbers
+     *
+     * @see    {@link https://github.com/googlearchive/code-prettify/blob/master/src/prettify.js}
+     * @private
+     */
+    const syntaxHighlightClasses = new Map([
+        ['OL', new Set(['linenums'])],
+        ['LI', new Set(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9'])],
+        ['SPAN', new Set([
+            'atn', 'atv', 'com', 'dec', 'kwd', 'lit', 'nocode',
+            'pln', 'pun', 'src', 'str', 'tag', 'typ'
+        ])]
+    ]);
+
+    // Only allow syntax highlighter classes on their expected elements.
+    // Installed globally since hooks cannot be scoped to a single config;
+    // configs that forbid class strip it before this hook runs.
+    DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+        if (!node.hasAttribute('class')) {
+            return;
+        }
+        const allowed = syntaxHighlightClasses.get(node.tagName);
+        if (!allowed) {
+            node.removeAttribute('class');
+            return;
+        }
+        // Iterate in reverse to filter classes in place without copying classList
+        for (let i = node.classList.length - 1; i >= 0; i--) {
+            const name = node.classList.item(i);
+            if (!allowed.has(name)) {
+                node.classList.remove(name);
+            }
+        }
+        if (node.classList.length === 0) {
+            node.removeAttribute('class');
+        }
+    });
+
+    /**
      * DOMpurify settings for SVG content
      *
      * @private
@@ -469,7 +528,7 @@ window.PrivateBin = (function () {
          * @name   Helper.urls2links
          * @function
          * @param  {HTMLElement} element
-         * @param  {Boolean} strict - optional
+         * @param  {Boolean} strict - optional, set to false to keep the elements and classes of the syntax highlighter
          */
         me.urls2links = function (element, strict = true) {
             const raw = element.innerHTML;
@@ -478,7 +537,7 @@ window.PrivateBin = (function () {
                     /(((https?|ftp):\/\/[\w?!=&.\/;#@~%+*-]+(?![\w\s?!&.\/;#~%"=-]>))|((magnet):[\w?=&.\/;#@~%+*-]+))/ig,
                     '<a href="$1">$1</a>'
                 ),
-                strict ? purifyHtmlConfigStrictSubset : purifyHtmlConfig
+                strict ? purifyHtmlConfigStrictSubset : purifySyntaxHighlightConfig
             );
             element.querySelectorAll('a').forEach(function (link) {
                 const href = link.getAttribute('href');
