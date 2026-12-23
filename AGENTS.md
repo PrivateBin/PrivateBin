@@ -2,7 +2,7 @@
 
 **PrivateBin** is a minimalist, zero-knowledge online pastebin (KISS). All encryption and decryption happens exclusively client-side in the browser; the server stores encrypted blobs and plaintext metadata without access to the decryption key.
 
-For human contributor rules and the full component maintenance table, see [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
+For general contributor rules and the full component maintenance table, see [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
 ## Before You Start Coding
 
