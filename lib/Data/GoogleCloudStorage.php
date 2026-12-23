@@ -169,6 +169,7 @@ class GoogleCloudStorage extends AbstractData
     public function delete($pasteid)
     {
         $name = $this->_getKey($pasteid);
+        $deleted = $this->exists($pasteid);
 
         try {
             foreach ($this->_bucket->objects(['prefix' => $name . '/discussion/']) as $comment) {
@@ -186,7 +187,9 @@ class GoogleCloudStorage extends AbstractData
             $this->_bucket->object($name)->delete();
         } catch (NotFoundException $e) {
             // ignore if already deleted
+            $deleted = false;
         }
+        return $deleted;
     }
 
     /**

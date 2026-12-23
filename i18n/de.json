@@ -236,9 +236,9 @@
     "Cmd": "Cmd",
     "Ctrl": "Strg",
     "Hit %s+s to create the document, storing it on %s": "Drücke %s+s um das Dokument zu erstellen und es auf %s zu speichern",
-    "Generate password": "Generate password",
-    "Attachments": "Attachments",
-    "Drag & drop files here, paste an image, or click to browse": "Drag & drop files here, paste an image, or click to browse",
-    "This file is empty (0 bytes). If it should have content, add it with click-to-browse instead.": "This file is empty (0 bytes). If it should have content, add it with click-to-browse instead.",
-    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead."
+    "Generate password": "Passwort erzeugen",
+    "Attachments": "Beilagen",
+    "Drag & drop files here, paste an image, or click to browse": "Ziehe Dateien hierher, füge ein Bild ein oder klicke auf Durchsuchen",
+    "This file is empty (0 bytes). If it should have content, add it with click-to-browse instead.": "Diese Datei ist leer (0 Bytes). Wenn sie Inhalt haben soll, füge sie stattdessen mit Klick auf Durchsuchen hinzu.",
+    "Could not read: %s. The browser did not give access to the dragged file(s). Click here to choose them with the file dialog instead.": "Konnte %s nicht lesen. Der Browser hat keinen Zugriff auf die abgelegte(n) Datei(en) gewährt. Klicken Sie hier, um sie stattdessen im Dateidialog auszuwählen."
 }

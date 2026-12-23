@@ -8,6 +8,9 @@ use PrivateBin\Persistence\TrafficLimiter;
 
 require_once 'ControllerTest.php';
 
+/**
+ * @requires function Google\Cloud\Storage\StorageClient::createBucket
+ */
 class ControllerWithGcsTest extends ControllerTest
 {
     private static $_client;
