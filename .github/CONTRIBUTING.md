@@ -18,7 +18,7 @@ PrivateBin is maintained by a small team of volunteers in our free time. To avoi
 ## Guidelines for Pull Requests
 
 - **Use the PR template:** Fill out [`.github/PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md), including the **AI/LLM disclosure**. Please share details such as the tool/model used when applicable.
-- **Commit messages:** Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`) are recommended, with the subject stating **what** changed and concise bullet points in the body explaining **why** and **how** — these also serve well as the starting point for your PR description.
+- **Commit messages:**[ Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`) are recommended, with the subject stating **what** changed and concise bullet points in the body explaining **why** and **how** — these also serve well as the starting point for your PR description.
 - **No walls of text:** Keep PR descriptions concise and written in your own words. Start immediately with the **"Why"** — what problem this solves and why it belongs in PrivateBin — followed by a short bulleted summary of the changes. Do not paste long AI-generated architecture essays.
 - **Screenshots:** For frontend adjustments or any visually noticeable UI changes, attach at least **one screenshot** (and if possible for larger interactive changes, a link to a working test instance). Place screenshots **at the bottom** of the PR description or attach them directly.
 - **Human review & manual testing:** If you use an AI/LLM tool, you are still fully responsible for the submission. Read, understand, and manually test every line you submit, and remain responsive to review feedback.
