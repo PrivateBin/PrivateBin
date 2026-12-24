@@ -74,7 +74,9 @@ class Paste extends AbstractModel
 
         // check if non-expired burn after reading paste needs to be deleted
         if (($data['adata'][self::ADATA_BURN_AFTER_READING] ?? 0) === 1) {
-            $this->delete();
+            if (!$this->delete()) {
+                throw new TranslatedException(Controller::GENERIC_ERROR, 64);
+            }
         }
 
         $data['comments'] = array_values($this->getComments());
@@ -116,10 +118,11 @@ class Paste extends AbstractModel
      * Delete the paste.
      *
      * @access public
+     * @return bool true if the paste was deleted
      */
     public function delete()
     {
-        $this->_store->delete($this->getId());
+        return $this->_store->delete($this->getId());
     }
 
     /**

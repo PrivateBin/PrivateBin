@@ -129,12 +129,15 @@ class Filesystem extends AbstractData
     public function delete($pasteid)
     {
         $pastedir = $this->_dataid2path($pasteid);
+        $deleted = false;
         if (is_dir($pastedir)) {
             // Delete the paste itself.
             $pastefile = $pastedir . $pasteid . '.php';
             if (is_file($pastefile)) {
                 if (!unlink($pastefile)) {
                     error_log('Error deleting paste: ' . $pastefile);
+                } else {
+                    $deleted = true;
                 }
             }
 
@@ -152,6 +155,7 @@ class Filesystem extends AbstractData
                 rmdir($discdir);
             }
         }
+        return $deleted;
     }
 
     /**

@@ -14,6 +14,7 @@ composer install --no-dev --optimize-autoloader
 # for PHP unit testing
 composer global require phpunit/phpunit:^9
 composer global require google/cloud-storage
+composer global require aws/aws-sdk-php
 
 # for JS testing
 JAVASCRIPT_DIRECTORY="$(pwd)/js"

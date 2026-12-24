@@ -3,25 +3,99 @@
 // testing prerequisites
 global.assert = require('assert');
 const fc = require('fast-check');
-global.jsdom = require('jsdom-global');
-// initial DOM environment created by jsdom-global
-let currentCleanup = global.jsdom();
+const { JSDOM } = require('jsdom');
+const domKeys = require('jsdom-global/keys').concat('CSS');
+const defaultDomHtml = '<head><meta charset="utf-8"></head><body></body>';
 
-// Recreates the jsdom environment and reloads privatebin.js into it.
-// The reload is necessary because modules close over DOM element references
-// in their init() methods, and pending async callbacks (e.g. setTimeout in
-// CopyToClipboard) would otherwise fire against elements from a dead window.
-global.cleanup = function (...args) {
-    if (typeof currentCleanup === 'function') {
-        currentCleanup();
+// Single JSDOM instance reused across tests: jsdom 31 retains ~1 MB per new
+// JSDOM() even after window.close(), so recreating it on every cleanup()
+// exhausts Node's default 4 GB heap across property-test runs. Instead, we
+// reconfigure the URL, reset the document, remove window/document listeners
+// and restore mutated window/navigator properties in place.
+const dom = new JSDOM(`<!doctype html><html>${defaultDomHtml}</html>`);
+const domWindow = dom.window;
+const initialCryptoDescriptor = Object.getOwnPropertyDescriptor(domWindow, 'crypto');
+const initialCreateObjectUrlDescriptor = Object.getOwnPropertyDescriptor(domWindow.URL, 'createObjectURL');
+
+let trackedListeners = [];
+const originalWindowAddEventListener = domWindow.addEventListener.bind(domWindow);
+const originalDocumentAddEventListener = domWindow.document.addEventListener.bind(domWindow.document);
+domWindow.addEventListener = function (type, listener, options) {
+    trackedListeners.push([domWindow, type, listener, options]);
+    return originalWindowAddEventListener(type, listener, options);
+};
+domWindow.document.addEventListener = function (type, listener, options) {
+    trackedListeners.push([domWindow.document, type, listener, options]);
+    return originalDocumentAddEventListener(type, listener, options);
+};
+
+function syncDomGlobals() {
+    for (const key of domKeys) {
+        // key comes from the static jsdom-global key list; defineProperty also
+        // overrides Node's getter-only globals like navigator.
+        // eslint-disable-next-line security/detect-object-injection
+        Object.defineProperty(global, key, {
+            // eslint-disable-next-line security/detect-object-injection
+            value: domWindow[key],
+            configurable: true,
+            writable: true
+        });
     }
-    currentCleanup = global.jsdom(...args);
+    global.document = domWindow.document;
+    global.window = domWindow;
+    domWindow.console = global.console;
+}
+
+// Loads bootstrap into the current jsdom environment. It registers its
+// data API event handlers on the document when loaded, so it needs to be
+// reloaded on every reset, like privatebin.js.
+function loadBootstrap() {
+    delete require.cache[require.resolve('./bootstrap-5.3.8')];
+    global.bootstrap = domWindow.bootstrap = require('./bootstrap-5.3.8');
+}
+
+// Resets the DOM, URL, listeners and reloaded modules between test runs.
+// Reloading privatebin.js and bootstrap is necessary because modules close over
+// DOM element references in their init() methods and register document listeners.
+global.cleanup = function (html = '', options = {}) {
+    for (const [target, type, listener, optionsOrCapture] of trackedListeners) {
+        target.removeEventListener(type, listener, optionsOrCapture);
+    }
+    trackedListeners = [];
+
+    if (initialCryptoDescriptor) {
+        Object.defineProperty(domWindow, 'crypto', initialCryptoDescriptor);
+    }
+    if (initialCreateObjectUrlDescriptor) {
+        Object.defineProperty(domWindow.URL, 'createObjectURL', initialCreateObjectUrlDescriptor);
+    } else {
+        delete domWindow.URL.createObjectURL;
+    }
+    for (const key of Object.keys(Object.getOwnPropertyDescriptors(domWindow.navigator))) {
+        // key comes from own property descriptors on navigator.
+        // eslint-disable-next-line security/detect-object-injection
+        delete domWindow.navigator[key];
+    }
+    dom.cookieJar.removeAllCookiesSync();
+    dom.reconfigure({ url: (options && options.url) || 'about:blank' });
+    if (options && typeof options.userAgent === 'string') {
+        Object.defineProperty(domWindow.navigator, 'userAgent', {
+            value: options.userAgent,
+            configurable: true
+        });
+    }
+
+    domWindow.document.documentElement.innerHTML = html || defaultDomHtml;
+    syncDomGlobals();
+    loadBootstrap();
     delete require.cache[require.resolve('./privatebin')];
     delete require.cache[require.resolve('./legacy')];
     require('./privatebin');
-    global.PrivateBin = window.PrivateBin;
+    global.PrivateBin = domWindow.PrivateBin;
     return global.cleanup;
 };
+
+syncDomGlobals();
 global.fs = require('fs');
 global.WebCrypto = require('@peculiar/webcrypto').Crypto;
 
@@ -34,6 +108,7 @@ global.showdown = require('./showdown-2.1.0');
 global.DOMPurify = require('./purify-3.4.17');
 global.baseX = require('./base-x-5.0.1').baseX;
 global.Legacy = require('./legacy').Legacy;
+loadBootstrap();
 require('./privatebin');
 global.PrivateBin = window.PrivateBin;
 

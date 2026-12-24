@@ -67,7 +67,7 @@
   cd ./js
   npm run test
   ```
-  - Runs Mocha-based tests in Node.js context. Tests are implemented in BDD-Style or using jsVerify fixtures for property-based tests.
+  - Runs Mocha-based tests in Node.js context. Tests are implemented in BDD-Style or using fast-check properties for property-based tests.
   - Note: **Production JS must not use Node-only APIs.** Test code may use Node.js features, but main JS logic must remain browser-compatible.
   - If you encounter `ReferenceError` for browser features, ensure only test code uses Node.js APIs.
 

@@ -221,14 +221,18 @@ class Database extends AbstractData
      */
     public function delete($pasteid)
     {
-        $this->_exec(
+        $statement = $this->_db->prepare(
             'DELETE FROM "' . $this->_sanitizeIdentifier('paste') .
-            '" WHERE "dataid" = ?', [$pasteid]
+            '" WHERE "dataid" = ?'
         );
+        $statement->execute([$pasteid]);
+        $deleted = $statement->rowCount() > 0;
+        $statement->closeCursor();
         $this->_exec(
             'DELETE FROM "' . $this->_sanitizeIdentifier('comment') .
             '" WHERE "pasteid" = ?', [$pasteid]
         );
+        return $deleted;
     }
 
     /**

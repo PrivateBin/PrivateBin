@@ -50,6 +50,7 @@ abstract class AbstractData
      *
      * @access public
      * @param  string $pasteid
+     * @return bool true if the paste was removed, false if it was already absent
      */
     abstract public function delete($pasteid);
 
