@@ -274,6 +274,77 @@ describe('CryptTool', function () {
             assert.strictEqual(tampered, '');
         });
 
+        it('throws when decompression fails', async function () {
+            const clean = globalThis.cleanup();
+            Object.defineProperty(window, 'crypto', {
+                value: new WebCrypto(),
+                configurable: true,
+                enumerable: true,
+                writable: false
+            });
+            // ensure zlib is getting loaded
+            PrivateBin.Controller.initZlib();
+            global.atob = common.atob;
+            global.btoa = common.btoa;
+            // Encrypt bytes that are not valid UTF-8, but with a valid
+            // AES-GCM authentication tag for a spec claiming 'none'
+            // compression, so decryption succeeds and decompression fails.
+            // The error must be thrown so callers can decide whether to
+            // alert on it (document) or to skip the item (comment), instead
+            // of decipher returning an Error object or showing an alert itself.
+            const iv = common.btoa('0123456789abcdef'),
+                salt = common.btoa('01234567'),
+                spec = [iv, salt, 100000, 256, 128, 'aes', 'gcm', 'none'],
+                keyArray = Uint8Array.from('foo', character => character.charCodeAt(0)),
+                passwordArray = new TextEncoder().encode('bar'),
+                combinedKey = new Uint8Array(keyArray.length + passwordArray.length);
+            combinedKey.set(keyArray);
+            combinedKey.set(passwordArray, keyArray.length);
+            const importedKey = await window.crypto.subtle.importKey(
+                    'raw', combinedKey, {name: 'PBKDF2'}, false, ['deriveKey']
+                ),
+                derivedKey = await window.crypto.subtle.deriveKey(
+                    {
+                        name: 'PBKDF2',
+                        salt: Uint8Array.from(common.atob(salt), character => character.charCodeAt(0)),
+                        iterations: 100000,
+                        hash: {name: 'SHA-256'}
+                    },
+                    importedKey,
+                    {name: 'AES-GCM', length: 256},
+                    false,
+                    ['encrypt']
+                ),
+                encrypted = await window.crypto.subtle.encrypt(
+                    {
+                        name: 'AES-GCM',
+                        iv: Uint8Array.from(common.atob(iv), character => character.charCodeAt(0)),
+                        additionalData: Uint8Array.from(JSON.stringify(spec), character => character.charCodeAt(0)),
+                        tagLength: 128
+                    },
+                    derivedKey,
+                    new Uint8Array([0xff, 0xfe])
+                );
+            const cipherMessage = [
+                common.btoa(Array.from(new Uint8Array(encrypted))
+                    .map(byte => String.fromCharCode(byte)).join('')),
+                spec
+            ];
+            // Initialize Alert so that the old behaviour of showing an
+            // alert and returning the Error object would be observable
+            // as a resolved value, not as a rejection from a missing element.
+            document.body.innerHTML =
+                '<div id="errormessage" class="hidden"></div>' +
+                '<div id="loadingindicator" class="hidden"></div>' +
+                '<div id="status" class="hidden"></div>' +
+                '<div id="remainingtime" class="hidden"></div>';
+            PrivateBin.Alert.init();
+            await assert.rejects(
+                PrivateBin.CryptTool.decipher('foo', 'bar', cipherMessage)
+            );
+            clean();
+        });
+
         it('can en- and decrypt a particular message (#260)', async function () {
             await fc.assert(fc.asyncProperty(
                 fc.string(),

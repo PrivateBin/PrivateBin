@@ -1335,6 +1335,9 @@ window.PrivateBin = (function () {
          * @param  {string} key
          * @param  {string} password
          * @param  {string|object} data encrypted message
+         * @throws {Error|string} when the authenticated plaintext cannot be
+         *                        decompressed, so callers can decide whether
+         *                        to alert on it or to skip it
          * @return {string} decrypted message, empty if decryption failed
          */
         me.decipher = async function (key, password, data) {
@@ -1379,12 +1382,11 @@ window.PrivateBin = (function () {
                 console.error(decryptionError);
                 return '';
             }
-            try {
-                return await decompress(plaintext, spec[7], zlib);
-            } catch (err) {
-                Alert.showError(err);
-                return err;
-            }
+            // Let decompression errors propagate: an authenticated plaintext
+            // that cannot be decompressed is not a wrong password, and the
+            // caller decides whether to alert on it (document) or to skip
+            // the item (comment).
+            return await decompress(plaintext, spec[7], zlib);
         };
 
         /**
@@ -5594,13 +5596,35 @@ window.PrivateBin = (function () {
                     commentDecryptionPromises.push(Promise.resolve(['', '']));
                     continue;
                 }
+                // Isolate failures per comment: a single undecryptable or
+                // malformed comment must not reject the whole batch and
+                // hide the remaining comments and discussion controls.
                 commentDecryptionPromises.push(
                     CryptTool.decipher(key, password, comment.getCipherData()).then(function (commentJson) {
-                        const commentMessage = JSON.parse(commentJson);
+                        if (typeof commentJson !== 'string' || commentJson.length === 0) {
+                            return ['', ''];
+                        }
+                        let commentMessage;
+                        try {
+                            commentMessage = JSON.parse(commentJson);
+                        } catch (err) {
+                            console.error(err);
+                            return ['', ''];
+                        }
+                        if (
+                            commentMessage === null ||
+                            typeof commentMessage !== 'object' ||
+                            Array.isArray(commentMessage)
+                        ) {
+                            return ['', ''];
+                        }
                         return [
-                            commentMessage.comment || '',
-                            commentMessage.nickname || ''
+                            typeof commentMessage.comment === 'string' ? commentMessage.comment : '',
+                            typeof commentMessage.nickname === 'string' ? commentMessage.nickname : ''
                         ];
+                    }).catch(function (err) {
+                        console.error(err);
+                        return ['', ''];
                     })
                 );
             }

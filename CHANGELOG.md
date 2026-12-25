@@ -17,6 +17,7 @@
 * FIXED: Navigation menu on small screens didn't collapse after sending or cloning a document
 * FIXED: Loading, status and comment reply messages didn't update their icons, i.e. when sending or decrypting a document or when posting a comment failed
 * FIXED: Opening the e-mail confirmation dialog again or highlighting the opened attachment menu created duplicate Bootstrap components, logging errors in the browser console
+* FIXED: A single undecryptable comment no longer prevents the remaining comments and discussion controls from being displayed
 
 ## 2.1.1 (2026-11-04)
 * ADDED: Translation for Korean (#2071)
