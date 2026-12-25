@@ -75,10 +75,11 @@ class GoogleCloudStorageTest extends TestCase
         );
 
         // deleting pastes
-        $this->_model->delete(Helper::getPasteId());
+        $this->assertTrue($this->_model->delete(Helper::getPasteId()), 'delete reports that it removed the paste');
         $this->assertFalse($this->_model->exists(Helper::getPasteId()), 'paste successfully deleted');
         $this->assertFalse($this->_model->existsComment(Helper::getPasteId(), Helper::getPasteId(), Helper::getCommentId()), 'comment was deleted with paste');
         $this->assertFalse($this->_model->read(Helper::getPasteId()), 'paste can no longer be found');
+        $this->assertFalse($this->_model->delete(Helper::getPasteId()), 'delete reports false when the paste is already absent');
     }
 
     /**

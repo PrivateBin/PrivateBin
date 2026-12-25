@@ -42,7 +42,7 @@ For general contributor rules and the full component maintenance table, see [`.g
 - **Test-Driven Development (TDD):** Write failing unit tests first and commit them with a commit message describing what currently fails and is expected to pass later. Then implement and commit the fix/feature that makes the tests pass.
 - **Test coverage:** Maintain existing coverage; when working in an existing area, **increase** unit test coverage where gaps exist.
 - **JS test conventions (`js/test/`):**
-  - Uses Mocha, `jsdom`, and `fast-check` (not `jsverify`).
+  - Uses Mocha, `jsdom`, and `fast-check`.
   - In `fast-check` v4, `fc.string()` only generates ASCII; use `fc.string({unit: 'binary'})` when testing arbitrary Unicode.
   - Keep test source files ASCII-only using `\uXXXX` escapes where non-ASCII data is needed.
 - **Configuration tests:** When changing configuration options or defaults, regenerate and run `ConfigurationCombinationsTest.php` (see below).

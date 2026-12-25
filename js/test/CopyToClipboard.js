@@ -49,7 +49,7 @@ describe('CopyToClipboard', function () {
         });
 
         /**
-         * Unfortunately, in JSVerify impossible to check if copy with shortcut when user selected some text on the page
+         * Unfortunately, it is impossible to check if copy with shortcut works when the user selected some text on the page
          * (the copy document to clipboard should not work in this case) due to lacking window.getSelection() in jsdom.
          */
         it('Copy with keyboard shortcut', async function () {
