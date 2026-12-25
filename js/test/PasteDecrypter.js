@@ -1,5 +1,4 @@
 'use strict';
-const common = require('../common');
 
 describe('PasteDecrypter', function () {
     describe('PBKDF2 iteration warning', function () {
