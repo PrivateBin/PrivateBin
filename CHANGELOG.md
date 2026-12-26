@@ -11,7 +11,7 @@
 * CHANGED: Removed the Bootstrap 3 leftovers: its stylesheets, glyphicon fonts, unused icons and the mapping of `bootstrap-*` template names to the removed `bootstrap` template, which now fail with a "Template not found" error instead of rendering a page with missing JavaScript dependencies. Set `template = "bootstrap5"` in `cfg/conf.php`, or upgrade custom templates to Bootstrap 5.
 * CHANGED: The JavaScript requires Bootstrap 5, which it now only uses via `UiHelper`, instead of checking for it in various places
 * CHANGED: Removed `font-src 'self'` from the default CSP header, as the removed glyphicon fonts were the last fonts loaded
-* CHANGED: Raise the default PBKDF2 iteration count of new documents to 1,000,000, from 100,000, per current OWASP recommendations
+* CHANGED: Raise the default PBKDF2 iteration count of new documents to 1000k, from 100k, above the 600k recommended by OWASP for PBKDF2-HMAC-SHA256
 * FIXED: Browser language detection no longer depends on the ICU library, which could pick Simplified instead of Traditional Chinese or skip Corsican, Latin and Lojban (#2078)
 * FIXED: Prevent prototype-key assignments from modifying model and upload metadata object prototypes
 * FIXED: Devcontainer creation no longer fails when installing Mocha (#2136)
