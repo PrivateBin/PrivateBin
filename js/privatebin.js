@@ -1083,7 +1083,7 @@ window.PrivateBin = (function () {
          * number of PBKDF2 iterations used to derive a document's encryption key,
          * as recommended by OWASP or higher
          *
-         * @see    {@link https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html}
+         * @see    {@link https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2}
          * @enum   {number}
          * @readonly
          */
