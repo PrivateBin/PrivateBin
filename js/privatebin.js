@@ -2539,17 +2539,7 @@ window.PrivateBin = (function () {
             // show preview
             PasteViewer.setText(message.value);
             if (AttachmentViewer.hasAttachmentData()) {
-                const attachmentsData = AttachmentViewer.getAttachmentsData();
-
-                attachmentsData.forEach(attachmentData => {
-                    const mimeType = AttachmentViewer.getAttachmentMimeType(attachmentData);
-
-                    AttachmentViewer.handleBlobAttachmentPreview(
-                        AttachmentViewer.getAttachmentPreview(),
-                        attachmentData, mimeType
-                    );
-                });
-
+                AttachmentViewer.showAttachmentPreviews();
                 AttachmentViewer.showAttachment();
             }
             PasteViewer.run();
@@ -3342,8 +3332,10 @@ window.PrivateBin = (function () {
                         }
 
                         if (Editor.isPreview()) {
-                            me.handleAttachmentPreview(attachmentPreview, dataURL);
-                            attachmentPreview.classList.remove('hidden');
+                            me.showAttachmentPreviews();
+                            if (attachmentPreview && me.hasAttachmentPreview()) {
+                                attachmentPreview.classList.remove('hidden');
+                            }
                         }
 
                         TopNav.highlightFileupload();
@@ -3357,6 +3349,31 @@ window.PrivateBin = (function () {
         }
 
         /**
+         * (re)render previews for all loaded attachments, replacing any
+         * previously rendered preview, so that replaced attachments do not
+         * leave stale previews behind
+         *
+         * @name   AttachmentViewer.showAttachmentPreviews
+         * @function
+         */
+        me.showAttachmentPreviews = function () {
+            if (!attachmentPreview) {
+                return;
+            }
+
+            attachmentPreview.innerHTML = '';
+            attachmentsData.forEach(attachmentData => {
+                if (attachmentData) {
+                    me.handleBlobAttachmentPreview(
+                        attachmentPreview,
+                        attachmentData,
+                        me.getAttachmentMimeType(attachmentData)
+                    );
+                }
+            });
+        };
+
+        /**
          * handle the preview of files decoded to blob that can either be an image, video, audio or pdf element
          *
          * @name   AttachmentViewer.handleBlobAttachmentPreview
@@ -3368,6 +3385,10 @@ window.PrivateBin = (function () {
         me.handleBlobAttachmentPreview = function (targetElement, blobUrl, mimeType) {
             if (!targetElement) {
                 console.log('Attachment preview element not found/disabled, cannot show attachment preview.');
+                return;
+            }
+
+            if (!blobUrl || !mimeType) {
                 return;
             }
 
