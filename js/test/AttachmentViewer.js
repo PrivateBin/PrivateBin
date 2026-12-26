@@ -457,6 +457,144 @@ describe('AttachmentViewer', function () {
         });
     });
 
+    describe('attaching files while in preview mode', function () {
+        const previewDom =
+            '<nav><div id="navbar"><ul><li id="attach" class="dropdown">' +
+            '<a href="#" class="dropdown-toggle" aria-expanded="false">Attach a file</a>' +
+            '<ul class="dropdown-menu"><li id="filewrap"><div>' +
+            '<input type="file" id="file" name="file" /></div></li>' +
+            '<li id="customattachment" class="hidden"></li>' +
+            '<li><a id="fileremovebutton" href="#">Remove attachment</a></li>' +
+            '</ul></li></ul></div></nav>' +
+            '<select id="pasteFormatter">' +
+            '<option value="plaintext">Plaintext</option>' +
+            '<option value="markdown" selected>Markdown</option>' +
+            '</select>' +
+            '<ul id="editorTabs" class="nav nav-tabs hidden">' +
+            '<li role="presentation" class="active"><a id="messageedit" href="#">Editor</a></li>' +
+            '<li role="presentation"><a id="messagepreview" href="#">Preview</a></li></ul>' +
+            '<div id="placeholder" class="hidden">+++ no document text +++</div>' +
+            '<div id="prettymessage" class="hidden">' +
+            '<pre id="prettyprint" class="prettyprint linenums:1"></pre></div>' +
+            '<div id="plaintext" class="hidden"></div>' +
+            '<p><textarea id="message" name="message" cols="80" rows="25" ' +
+            'class="form-control hidden"></textarea>' +
+            '<input id="messagetab" type="checkbox" checked="checked" /></p>' +
+            '<div id="attachmentPreview" class="col-md-12 text-center hidden"></div>' +
+            '<div id="attachment" class="hidden"></div>' +
+            '<div id="dragAndDropFileName"></div>' +
+            '<div id="dropzone" class="hidden"></div>' +
+            '<div id="templates"><div id="attachmenttemplate" role="alert" ' +
+            'class="attachment hidden alert alert-info"><a class="alert-link">' +
+            'Download attachment</a></div></div>';
+
+        // Installs a FileReader mock that synchronously returns the given
+        // data URL, and returns a function to restore the original one.
+        function mockFileReader(dataUrl) {
+            const originalFileReader = global.FileReader;
+            global.FileReader = function () {
+                this.readAsDataURL = function () {
+                    this.onload({target: {result: dataUrl}});
+                };
+            };
+            return function () {
+                global.FileReader = originalFileReader;
+            };
+        }
+
+        function initPreviewEditor() {
+            document.body.innerHTML = previewDom;
+            document.getElementById('message').value = 'See https://example.com';
+            PrivateBin.Model.init();
+            PrivateBin.PasteViewer.init();
+            PrivateBin.Editor.init();
+            PrivateBin.TopNav.init();
+            PrivateBin.AttachmentViewer.init();
+            document.getElementById('messagepreview').click();
+        }
+
+        function attachFile(fileName, dataUrl) {
+            const restoreFileReader = mockFileReader(dataUrl);
+            try {
+                const fileInput = document.getElementById('file');
+                Object.defineProperty(fileInput, 'files', {
+                    value: [{name: fileName}],
+                    configurable: true
+                });
+                fileInput.dispatchEvent(new window.Event('change', {bubbles: true}));
+            } finally {
+                restoreFileReader();
+            }
+        }
+
+        it('previews a PDF attached via the file input while in markdown preview', function () {
+            initPreviewEditor();
+            const plaintext = document.getElementById('plaintext');
+            assert.ok(!plaintext.classList.contains('hidden'), 'markdown preview is shown');
+            assert.ok(plaintext.innerHTML.includes('<a'), 'markdown preview renders a link');
+
+            const dataUrl = 'data:application/pdf;base64,JVBERi0x';
+            attachFile('preview.pdf', dataUrl);
+
+            assert.strictEqual(
+                PrivateBin.AttachmentViewer.getAttachmentsData()[0],
+                dataUrl,
+                'attachment data is stored'
+            );
+            const attachmentPreview = document.getElementById('attachmentPreview');
+            assert.ok(!attachmentPreview.classList.contains('hidden'), 'attachment preview is shown');
+            const embeds = attachmentPreview.querySelectorAll('embed.pdfPreview');
+            assert.strictEqual(embeds.length, 1, 'exactly one PDF preview is rendered');
+            assert.strictEqual(embeds[0].getAttribute('src'), dataUrl);
+
+            document.getElementById('messageedit').click();
+            document.getElementById('messagepreview').click();
+            assert.ok(!plaintext.classList.contains('hidden'), 'markdown preview is shown again');
+            assert.ok(plaintext.innerHTML.includes('<a'), 'markdown preview still renders a link');
+            assert.strictEqual(
+                attachmentPreview.querySelectorAll('embed.pdfPreview').length,
+                1,
+                'PDF preview is not duplicated when switching back to preview'
+            );
+        });
+
+        it('does not throw for a file without a MIME type while in preview', function () {
+            initPreviewEditor();
+            const dataUrl = 'data:;base64,JVBERi0x';
+            attachFile('unknown.bin', dataUrl);
+
+            assert.strictEqual(
+                PrivateBin.AttachmentViewer.getAttachmentsData()[0],
+                dataUrl,
+                'attachment data is stored'
+            );
+            const attachmentPreview = document.getElementById('attachmentPreview');
+            assert.strictEqual(attachmentPreview.children.length, 0, 'no preview is rendered');
+            assert.ok(attachmentPreview.classList.contains('hidden'), 'attachment preview stays hidden');
+            assert.ok(PrivateBin.Editor.isPreview(), 'editor is still in preview mode');
+            assert.ok(!document.getElementById('plaintext').classList.contains('hidden'));
+            // the FileReader callback must run to completion, including the
+            // upload highlight, instead of aborting on the preview handling
+            assert.ok(document.getElementById('filewrap').classList.contains('highlight'));
+        });
+
+        it('replaces the preview when another file is attached while in preview', function () {
+            initPreviewEditor();
+            attachFile('preview.pdf', 'data:application/pdf;base64,JVBERi0x');
+            attachFile('preview.png', 'data:image/png;base64,iVBORw0KGgo=');
+
+            const attachmentPreview = document.getElementById('attachmentPreview');
+            assert.strictEqual(attachmentPreview.querySelectorAll('embed.pdfPreview').length, 0);
+            const images = attachmentPreview.querySelectorAll('img');
+            assert.strictEqual(images.length, 1, 'exactly one image preview is rendered');
+            assert.strictEqual(
+                images[0].getAttribute('src'),
+                'data:image/png;base64,iVBORw0KGgo='
+            );
+            assert.strictEqual(PrivateBin.AttachmentViewer.getAttachmentsData().length, 1);
+        });
+    });
+
     function mockCreateObjectUrl(includeType = true) {
         Object.defineProperty(
             window.URL,
