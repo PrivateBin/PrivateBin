@@ -1123,6 +1123,19 @@ window.PrivateBin = (function () {
         const me = {};
 
         /**
+         * number of PBKDF2 iterations used to derive a document's encryption key,
+         * above the 600,000 recommended by OWASP for PBKDF2-HMAC-SHA256
+         *
+         * @see    {@link https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2}
+         * @enum   {number}
+         * @readonly
+         */
+        const PBKDF2_ITERATIONS = 1000000;
+
+        // expose the constant, PasteDecrypter and tests use them
+        me.PBKDF2_ITERATIONS = PBKDF2_ITERATIONS;
+
+        /**
          * base58 encoder & decoder
          *
          * @private
@@ -1321,7 +1334,7 @@ window.PrivateBin = (function () {
         me.cipher = async function (key, password, message, adata) {
             let zlib = (await z);
             // AES in Galois Counter Mode, keysize 256 bit,
-            // authentication tag 128 bit, 10000 iterations in key derivation
+            // authentication tag 128 bit, iterations per PBKDF2_ITERATIONS
             const compression = (
                 typeof zlib === 'undefined' ?
                     'none' : // client lacks support for WASM
@@ -1330,7 +1343,7 @@ window.PrivateBin = (function () {
                 spec = [
                     getRandomBytes(16), // initialization vector
                     getRandomBytes(8),  // salt
-                    100000,             // iterations
+                    PBKDF2_ITERATIONS,  // iterations
                     256,                // key size
                     128,                // tag size
                     'aes',              // algorithm
@@ -5670,13 +5683,108 @@ window.PrivateBin = (function () {
         }
 
         /**
+         * returns the highest PBKDF2 iteration count of a document and its
+         * comments, 0 if none of them specifies a numeric count
+         *
+         * @name   PasteDecrypter.getHighestIterations
+         * @private
+         * @function
+         * @param  {Paste} paste - document data in object form
+         * @return {number} iteration count
+         */
+        function getHighestIterations(paste) {
+            let iterations = 0;
+            if (Array.isArray(paste.adata) && Array.isArray(paste.adata[0]) &&
+                typeof paste.adata[0][2] === 'number') {
+                iterations = paste.adata[0][2];
+            }
+            if (Array.isArray(paste.comments)) {
+                paste.comments.forEach(function (comment) {
+                    if (comment !== null && typeof comment === 'object' &&
+                        Array.isArray(comment.adata) &&
+                        typeof comment.adata[2] === 'number' &&
+                        comment.adata[2] > iterations) {
+                        iterations = comment.adata[2];
+                    }
+                });
+            }
+            return iterations;
+        }
+
+        /**
+         * asks the user to confirm the decryption of a document using a very
+         * high PBKDF2 iteration count, which an attacker can control and which
+         * may take a very long time to decrypt
+         *
+         * Resolves with `true` once the user confirms by clicking
+         * "Yes, open it", or immediately if the warning cannot be shown,
+         * e.g. by a template without the modal, so that decryption may
+         * proceed without it. Resolves with `false` if the user dismisses
+         * the dialog in any other way (close button, Escape, backdrop),
+         * so that decryption is aborted.
+         *
+         * @name   PasteDecrypter.requestIterationWarning
+         * @private
+         * @function
+         * @param  {Paste} paste - document data in object form
+         * @return {Promise<boolean>} whether decryption may proceed
+         */
+        function requestIterationWarning(paste) {
+            return new Promise(function (resolve) {
+                const modal = document.getElementById('pbkdf2warnmodal'),
+                    openButton = modal === null ? null : modal.querySelector('#pbkdf2warn-open');
+                if (openButton === null) {
+                    // the template does not contain the modal, so we cannot warn
+                    resolve(true);
+                    return;
+                }
+                I18n._(
+                    modal.querySelector('.modal-title'),
+                    'The key derivation of this document used a very large number of rounds (%d). It may take your browser a very long time to decrypt or lock up your browser. Are you sure you want to continue to open it?',
+                    getHighestIterations(paste)
+                );
+                // settle only once: clicking "Yes, open it" also closes the
+                // modal (data-bs-dismiss), which would fire `hidden.bs.modal`
+                let settled = false;
+                function settle(confirmed) {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
+                    openButton.removeEventListener('click', onOpen);
+                    modal.removeEventListener('hidden.bs.modal', onHidden);
+                    resolve(confirmed);
+                }
+                function onOpen() {
+                    settle(true);
+                }
+                function onHidden() {
+                    // Bootstrap's delegated dismiss handler runs in the
+                    // capture phase and, without a transition, fires this
+                    // event before the button's own click listener above.
+                    // Deferring by a microtask lets onOpen() record a
+                    // confirmation first; a plain dismissal still settles
+                    // with `false` before run() continues.
+                    Promise.resolve().then(function () {
+                        settle(false);
+                    });
+                }
+                openButton.addEventListener('click', onOpen);
+                modal.addEventListener('hidden.bs.modal', onHidden);
+                UiHelper.showModal(modal);
+            });
+        }
+
+        /**
          * show decrypted text in the display area, including discussion (if open)
          *
          * @name   PasteDecrypter.run
+         * @async
          * @function
          * @param  {Paste} [paste] - (optional) object including comments to display (items = array with keys ('data','meta'))
+         * @return {Promise<void>}
          */
-        me.run = function (paste) {
+        me.run = async function (paste) {
             Alert.hideMessages();
             Alert.setCustomHandler(null);
             Alert.showLoading('Decrypting document…', 'cloud-download');
@@ -5685,6 +5793,17 @@ window.PrivateBin = (function () {
                 // get cipher data and wait until it is available
                 Model.getPasteData(me.run);
                 return;
+            }
+
+            // warn before spending a large amount of CPU time on the key
+            // derivation of a document with a very high, attacker-controlled
+            // PBKDF2 iteration count, and only decrypt if the user confirms
+            if (getHighestIterations(paste) > CryptTool.PBKDF2_ITERATIONS * 10) {
+                Alert.hideLoading();
+                if (!(await requestIterationWarning(paste))) {
+                    return;
+                }
+                Alert.showLoading('Decrypting document…', 'cloud-download');
             }
 
             let key = Model.getPasteKey(),

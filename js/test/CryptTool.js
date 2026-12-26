@@ -44,6 +44,33 @@ describe('CryptTool', function () {
             {numRuns: 3});
         });
 
+        it('derives new documents with the iteration count above the OWASP recommendation', async function () {
+            const clean = globalThis.cleanup();
+            // ensure zlib is getting loaded
+            PrivateBin.Controller.initZlib();
+            Object.defineProperty(window, 'crypto', {
+                value: new WebCrypto(),
+                configurable: true,
+                enumerable: true,
+                writable: false
+            });
+            global.atob = common.atob;
+            global.btoa = common.btoa;
+
+            const cipherMessage = await PrivateBin.CryptTool.cipher(
+                'key that is long enough for this test', '', 'message', []
+            );
+            clean();
+            // the spec is either the adata itself (comments) or its first
+            // entry (documents), the iteration count is its third element
+            const spec = cipherMessage[1][0] instanceof Array ?
+                cipherMessage[1][0] : cipherMessage[1];
+            assert.strictEqual(
+                spec[2], PrivateBin.CryptTool.PBKDF2_ITERATIONS,
+                'new documents use the PBKDF2_ITERATIONS default'
+            );
+        });
+
         // The below static unit tests are included to ensure deciphering of
         // existing pastes still works, even when the format or encoding of
         // messages and passwords changes in the future
