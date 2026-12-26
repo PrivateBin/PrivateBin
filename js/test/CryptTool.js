@@ -44,7 +44,7 @@ describe('CryptTool', function () {
             {numRuns: 3});
         });
 
-        it('derives new documents with the OWASP recommended iteration count', async function () {
+        it('derives new documents with the iteration count above the OWASP recommendation', async function () {
             const clean = globalThis.cleanup();
             // ensure zlib is getting loaded
             PrivateBin.Controller.initZlib();
