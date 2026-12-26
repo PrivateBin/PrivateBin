@@ -53,7 +53,7 @@ To set clear expectations for contributors and operators, the table below docume
 
 These features are disabled in the default configuration (`cfg/conf.sample.php` / `lib/Configuration.php`). Several are **not recommended** for public instances and will generally not be expanded:
 
-- **`fileupload`** *(Maintained, not recommended for public instances)*: Disabled by default because hosting arbitrary uploaded files invites instance abuse.
+- **`fileupload`** *(Optional)*: Allows attaching files to shared documents.
 - **`urlshortener`, `shortenbydefault` (`lib/Proxy/*`, `tpl/shortenerproxy.php`)** *(Discouraged)*: Shortening a PrivateBin URL can leak the decryption key in the URL fragment unless carefully self-hosted.
 - **`templateselection`, `languageselection`** *(Discouraged)*: Disabled by default because they rely on session cookies (and `templateselection` exposes community templates).
 - **`opendiscussion`** *(Optional)*: Preselects the discussion checkbox by default.
