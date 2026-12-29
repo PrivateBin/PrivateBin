@@ -244,11 +244,86 @@ describe('Model', function () {
     });
 
     describe('getTemplate', function () {
+        const fixture = '<div id="templates">' +
+                '<template id="commenttemplate">' +
+                    '<article class="comment px-2 pb-3">' +
+                        '<div class="commentmeta"><span class="nickname">name</span></div>' +
+                        '<div class="commentdata">c</div>' +
+                        '<button class="btn btn-secondary btn-sm">Reply</button>' +
+                    '</article>' +
+                '</template>' +
+                '<template id="replytemplate">' +
+                    '<div class="reply hidden"><input type="text" id="nickname" /></div>' +
+                '</template>' +
+                '<template id="emptytemplate"></template>' +
+                '<div id="divtemplate"><span>legacy prototype</span></div>' +
+            '</div>' +
+            '<template id="outsidetemplate"><p>outside</p></template>';
+
         beforeEach(function () {
             PrivateBin.Model.reset();
+            document.body.innerHTML = fixture;
+            PrivateBin.Model.init();
         });
 
-        it('returns the contents of the element with id "[name]template"', () => {
+        after(function () {
+            globalThis.cleanup();
+        });
+
+        it('returns a copy of the template root element with its runtime ID', () => {
+            const element = PrivateBin.Model.getTemplate('comment');
+            assert.strictEqual(element.tagName, 'ARTICLE');
+            assert.strictEqual(element.id, 'comment');
+            assert.strictEqual(element.getAttribute('class'), 'comment px-2 pb-3');
+            assert.strictEqual(element.querySelector('span.nickname').textContent, 'name');
+            assert.strictEqual(element.querySelector('div.commentdata').textContent, 'c');
+            assert.strictEqual(element.querySelector('button').textContent, 'Reply');
+        });
+
+        it('returns independent copies of the template', () => {
+            const first = PrivateBin.Model.getTemplate('comment'),
+                second = PrivateBin.Model.getTemplate('comment'),
+                template = document.getElementById('commenttemplate');
+            assert.notStrictEqual(first, second);
+            assert.strictEqual(first.id, 'comment');
+            assert.strictEqual(second.id, 'comment');
+
+            // mutating one copy must not affect the template or later copies
+            first.querySelector('span.nickname').textContent = 'changed';
+            first.classList.add('mutated');
+            const third = PrivateBin.Model.getTemplate('comment');
+            assert.notStrictEqual(third, first);
+            assert.strictEqual(third.id, 'comment');
+            assert.strictEqual(third.querySelector('span.nickname').textContent, 'name');
+            assert.ok(!third.classList.contains('mutated'));
+            assert.strictEqual(
+                template.content.firstElementChild.querySelector('span.nickname').textContent,
+                'name'
+            );
+            assert.ok(!template.content.firstElementChild.classList.contains('mutated'));
+        });
+
+        it('keeps template descendants out of document-wide ID lookups', () => {
+            assert.strictEqual(document.getElementById('nickname'), null);
+            const reply = PrivateBin.Model.getTemplate('reply');
+            assert.strictEqual(reply.id, 'reply');
+            assert.ok(reply.querySelector('#nickname') !== null);
+            // descendants only become findable after inserting a copy
+            document.body.appendChild(reply);
+            assert.strictEqual(
+                document.getElementById('nickname'),
+                reply.querySelector('#nickname')
+            );
+        });
+
+        it('returns null for missing, empty, legacy or misplaced templates', () => {
+            assert.strictEqual(PrivateBin.Model.getTemplate('missing'), null);
+            assert.strictEqual(PrivateBin.Model.getTemplate('empty'), null);
+            assert.strictEqual(PrivateBin.Model.getTemplate('div'), null);
+            assert.strictEqual(PrivateBin.Model.getTemplate('outside'), null);
+        });
+
+        it('returns the contents of the template with id "[name]template"', () => {
             fc.assert(fc.property(
                 fc.array(common.fcAlnumString(), {minLength: 1}),
                 fc.array(common.fcA2zString(), {minLength: 1}),
@@ -265,16 +340,16 @@ describe('Model', function () {
                     }
 
                     document.body.innerHTML = (
-                        '<div id="templates"><' + element + ' id="' + id +
-                        'template">' + value + '</' + element + '></div>'
+                        '<div id="templates"><template id="' + id + 'template">' +
+                        '<' + element + '>' + value + '</' + element + '></template></div>'
                     );
                     PrivateBin.Model.init();
-                    var template = '<' + element + ' id="' + id + '">' + value +
-                        '</' + element + '>',
+                    const template = '<' + element + ' id="' + id + '">' + value + '</' + element + '>',
                         templateEl = PrivateBin.Model.getTemplate(id),
                         wrapper = document.createElement('p');
+                    assert.ok(templateEl !== null, 'template got found');
                     wrapper.appendChild(templateEl.cloneNode(true));
-                    var result = wrapper.innerHTML;
+                    const result = wrapper.innerHTML;
                     PrivateBin.Model.reset();
                     return template === result;
                 }
