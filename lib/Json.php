@@ -5,7 +5,7 @@
  * a zero-knowledge paste bin
  *
  * @link      https://github.com/PrivateBin/PrivateBin
- * @copyright 2012 Sébastien SAUVAGE (sebsauvage.net)
+ * @copyright 2012 Sébastien Sauvage (sebsauvage.net)
  * @license   https://www.opensource.org/licenses/zlib-license.php The zlib/libpng License
  */
 
@@ -14,12 +14,12 @@ namespace PrivateBin;
 /**
  * Json
  *
- * Provides JSON functions in an object oriented way.
+ * A JSON class that throws exceptions on errors
  */
 class Json
 {
     /**
-     * Returns a string containing the JSON representation of the given input
+     * encode data as JSON
      *
      * @access public
      * @static
@@ -27,10 +27,10 @@ class Json
      * @throws JsonException
      * @return string
      */
-            public static function encode(&$input): string
-            {
-            return json_encode($input, JSON_THROW_ON_ERROR);
-            }
+    public static function encode(&$input): string
+    {
+        return json_encode($input, JSON_THROW_ON_ERROR);
+    }
 
     /**
      * Returns an array with the contents as described in the given JSON input
@@ -41,9 +41,8 @@ class Json
      * @throws JsonException
      * @return mixed
      */
-            public static function decode(string &$input)
-
-            {
-            return json_decode($input, true, 10, JSON_THROW_ON_ERROR);
-            }
-}     
+    public static function decode(string &$input)
+    {
+        return json_decode($input, true, 10, JSON_THROW_ON_ERROR);
+    }
+}
