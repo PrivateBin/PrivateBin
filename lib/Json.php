@@ -27,10 +27,10 @@ class Json
      * @throws JsonException
      * @return string
      */
-    public static function encode(&$input): string
-    {
-    return json_encode($input, JSON_THROW_ON_ERROR);
-    }
+            public static function encode(&$input): string
+            {
+            return json_encode($input, JSON_THROW_ON_ERROR);
+            }
 
     /**
      * Returns an array with the contents as described in the given JSON input
@@ -41,9 +41,9 @@ class Json
      * @throws JsonException
      * @return mixed
      */
-    public static function decode(string &$input)
+            public static function decode(string &$input)
 
-    {
-        return json_decode($input, true, 10, JSON_THROW_ON_ERROR);
-    }
-}
+            {
+            return json_decode($input, true, 10, JSON_THROW_ON_ERROR);
+            }
+}     
