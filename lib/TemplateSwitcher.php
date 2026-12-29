@@ -5,7 +5,7 @@
  * a zero-knowledge paste bin
  *
  * @link      https://github.com/PrivateBin/PrivateBin
- * @copyright 2012 Sébastien Sauvage (sebsauvage.net)
+ * @copyright 2012 Sébastien SAUVAGE (sebsauvage.net)
  * @license   https://www.opensource.org/licenses/zlib-license.php The zlib/libpng License
  */
 
@@ -14,12 +14,12 @@ namespace PrivateBin;
 /**
  * TemplateSwitcher
  *
- * switch between templates
+ * Provides tool to change application template
  */
 class TemplateSwitcher
 {
     /**
-     * default template
+     * template fallback
      *
      * @access protected
      * @static
@@ -86,15 +86,30 @@ class TemplateSwitcher
     }
 
     /**
-     * check if the given template is available
+     * get list of available templates
      *
      * @access public
      * @static
-     * @param  string $template
+     * @return array
+     */
+    public static function getAvailableTemplates(): array
+    {
+        return self::$_availableTemplates;
+    }
+
+    /**
+     * check if the provided template is available
+     *
+     * @access public
+     * @static
      * @return bool
      */
     public static function isTemplateAvailable(string $template): bool
     {
-        return in_array($template, self::$_availableTemplates, true);
+        if (in_array($template, self::getAvailableTemplates(), true)) {
+            return true;
+        }
+        error_log('template "' . $template . '" is not in the list of `availabletemplates` in the configuration file');
+        return false;
     }
 }
