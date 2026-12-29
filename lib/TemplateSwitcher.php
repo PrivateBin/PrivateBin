@@ -25,7 +25,7 @@ class TemplateSwitcher
      * @static
      * @var    string
      */
-    protected static $_templateFallback = 'bootstrap5';
+    protected static string $_templateFallback = 'bootstrap5';
 
     /**
      * available templates
@@ -34,7 +34,7 @@ class TemplateSwitcher
      * @static
      * @var    array
      */
-    protected static $_availableTemplates = [];
+    protected static array $_availableTemplates = [];
 
     /**
      * set available templates
@@ -43,7 +43,7 @@ class TemplateSwitcher
      * @static
      * @param  array $templates
      */
-    public static function setAvailableTemplates(array $templates)
+    public static function setAvailableTemplates(array $templates): void
     {
         self::$_availableTemplates = $templates;
     }
@@ -55,7 +55,7 @@ class TemplateSwitcher
      * @static
      * @param  string $template
      */
-    public static function setTemplateFallback(string $template)
+    public static function setTemplateFallback(string $template): void
     {
         if (self::isTemplateAvailable($template)) {
             self::$_templateFallback = $template;
