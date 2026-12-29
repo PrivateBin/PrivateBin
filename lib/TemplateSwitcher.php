@@ -25,7 +25,7 @@ class TemplateSwitcher
      * @static
      * @var    string
      */
-protected static string $_templateFallback = 'bootstrap5';
+     protected static string $_templateFallback = 'bootstrap5';
     /**
      * available templates
      *
@@ -33,7 +33,7 @@ protected static string $_templateFallback = 'bootstrap5';
      * @static
      * @var    array
      */
-protected static array $_availableTemplates = [];
+        protected static array $_availableTemplates = [];
     /**
      * set available templates
      *
@@ -41,9 +41,10 @@ protected static array $_availableTemplates = [];
      * @static
      * @param  array $templates
      */
-public static function setAvailableTemplates(array $templates): void    {
+        public static function setAvailableTemplates(array $templates): void  
+        {
         self::$_availableTemplates = $templates;
-    }
+        }
 
     /**
      * set the default template
@@ -52,13 +53,14 @@ public static function setAvailableTemplates(array $templates): void    {
      * @static
      * @param  string $template
      */
-public static function setTemplateFallback(string $template): void    {
-        if (self::isTemplateAvailable($template)) {
-            self::$_templateFallback = $template;
-        } else {
-            error_log('failed to set "' . $template . '" as a fallback, it needs to be added to the list of `availabletemplates` in the configuration file');
-        }
-    }
+        public static function setTemplateFallback(string $template): void     
+        {
+            if (self::isTemplateAvailable($template)) {
+                self::$_templateFallback = $template;
+            }  else {
+                error_log('failed to set "' . $template . '" as a fallback, it needs to be added to the list of `availabletemplates` in the configuration file');
+            }
+            }
 
     /**
      * get user selected template or fallback
@@ -67,7 +69,7 @@ public static function setTemplateFallback(string $template): void    {
      * @static
      * @return string
      */
-    public static function getTemplate(): string
+        public static function getTemplate(): string
     {
         if (
             array_key_exists('template', $_COOKIE) &&
