@@ -107,6 +107,24 @@ describe('DOM test environment', function () {
         assert.strictEqual(global.btoa, common.btoa);
     });
 
+    it('cancels pending timers when the environment is reset', async function () {
+        let calls = 0;
+        const callback = function () { ++calls; };
+        setTimeout(callback, 5);
+        const interval = setInterval(callback, 1000);
+        window.setTimeout(callback, 5);
+        window.setInterval(callback, 1000);
+        const cleared = setTimeout(callback, 5);
+        clearTimeout(cleared);
+
+        cleanup();
+
+        const args = await new Promise(resolve => setTimeout((value) => resolve(value), 15, 'ok'));
+        clearInterval(interval);
+        assert.strictEqual(args, 'ok');
+        assert.strictEqual(calls, 0);
+    });
+
     describe('automatic Mocha teardown', function () {
         const originalFetch = globalThis.fetch;
         const originalOpen = window.open;

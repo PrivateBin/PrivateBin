@@ -113,6 +113,18 @@ $ cd PrivateBin/js
 $ nyc mocha
 ```
 
+### JavaScript Test Environment
+
+Mocha loads `js/common.js` through `js/.mocharc.json` before collecting the tests.
+It resets the reused jsdom environment after every test, including failed tests,
+and closes it when the test run ends. Property tests can still call `cleanup()`
+between individual inputs.
+
+Use `common.stub(object, property, value)` to replace a property until the end
+of the test or the next call to `cleanup()`. It returns a function that restores
+the property earlier. `common.enableCrypto()` installs the test crypto
+implementation and the base64 helpers needed by encryption tests.
+
 ### Property Based Unit Testing
 
 In the JavaScript unit tests we use the fast-check library to leverage property

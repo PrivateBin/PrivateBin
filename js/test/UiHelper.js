@@ -108,14 +108,13 @@ describe('UiHelper', function () {
          */
         function collectErrors(action) {
             const errors = [];
-            const consoleError = console.error;
-            console.error = function (...args) {
+            const restoreConsole = common.stub(console, 'error', function (...args) {
                 errors.push(args.join(' '));
-            };
+            });
             try {
                 action();
             } finally {
-                console.error = consoleError;
+                restoreConsole();
             }
             return errors;
         }

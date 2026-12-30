@@ -1,6 +1,8 @@
 'use strict';
 
 // testing prerequisites
+const originalHostGlobals = Object.getOwnPropertyDescriptors(global);
+const originalConsole = Object.getOwnPropertyDescriptors(global.console);
 global.assert = require('assert');
 const fc = require('fast-check');
 const { JSDOM } = require('jsdom');
@@ -11,22 +13,192 @@ const defaultDomHtml = '<head><meta charset="utf-8"></head><body></body>';
 // JSDOM() even after window.close(), so recreating it on every cleanup()
 // exhausts Node's default 4 GB heap across property-test runs. Instead, we
 // reconfigure the URL, reset the document, remove window/document listeners
-// and restore mutated window/navigator properties in place.
+// and restore changed properties in place.
 const dom = new JSDOM(`<!doctype html><html>${defaultDomHtml}</html>`);
 const domWindow = dom.window;
-const initialCryptoDescriptor = Object.getOwnPropertyDescriptor(domWindow, 'crypto');
-const initialCreateObjectUrlDescriptor = Object.getOwnPropertyDescriptor(domWindow.URL, 'createObjectURL');
 
 let trackedListeners = [];
-const originalWindowAddEventListener = domWindow.addEventListener.bind(domWindow);
-const originalDocumentAddEventListener = domWindow.document.addEventListener.bind(domWindow.document);
-domWindow.addEventListener = function (type, listener, options) {
-    trackedListeners.push([domWindow, type, listener, options]);
-    return originalWindowAddEventListener(type, listener, options);
+for (const target of [domWindow, domWindow.document]) {
+    const addEventListener = target.addEventListener.bind(target);
+    target.addEventListener = function (type, listener, options) {
+        trackedListeners.push([target, type, listener, options]);
+        return addEventListener(type, listener, options);
+    };
+}
+
+function removeListeners() {
+    for (const [target, type, listener, optionsOrCapture] of trackedListeners) {
+        target.removeEventListener(type, listener, optionsOrCapture);
+    }
+    trackedListeners = [];
+}
+
+function sameDescriptor(a, b) {
+    return Boolean(a && b) &&
+        Object.is(a.value, b.value) && a.get === b.get && a.set === b.set &&
+        a.writable === b.writable && a.enumerable === b.enumerable &&
+        a.configurable === b.configurable;
+}
+
+function restoreProperty(target, key, descriptor) {
+    const current = Object.getOwnPropertyDescriptor(target, key);
+    if (sameDescriptor(current, descriptor)) return;
+    if (descriptor) {
+        Object.defineProperty(target, key, descriptor);
+    } else if (current) {
+        Reflect.deleteProperty(target, key);
+    }
+}
+
+function snapshotProperties(target) {
+    const descriptors = Object.getOwnPropertyDescriptors(target);
+    for (const key of Object.keys(descriptors)) {
+        // Preserve jsdom's internal state and non-configurable browser properties.
+        // eslint-disable-next-line security/detect-object-injection
+        if (key.startsWith('_') || !descriptors[key].configurable) {
+            // eslint-disable-next-line security/detect-object-injection
+            delete descriptors[key];
+        }
+    }
+    return {target, descriptors: new Map(Object.entries(descriptors))};
+}
+
+function restoreSnapshot(snapshot) {
+    const current = Object.getOwnPropertyDescriptors(snapshot.target);
+    for (const [key, initial] of snapshot.descriptors) {
+        // eslint-disable-next-line security/detect-object-injection
+        if (!sameDescriptor(initial, current[key])) {
+            Object.defineProperty(snapshot.target, key, initial);
+        }
+    }
+    for (const key of Object.keys(current)) {
+        // eslint-disable-next-line security/detect-object-injection
+        if (!key.startsWith('_') && !snapshot.descriptors.has(key) && current[key].configurable) {
+            Reflect.deleteProperty(snapshot.target, key);
+        }
+    }
+}
+
+// Cancel callbacks left over from a previous DOM state, including Bootstrap
+// transitions scheduled with Node's global timers.
+const nodeTimers = require('node:timers');
+const util = require('node:util');
+const pendingTimers = new Set();
+const pendingWindowTimers = new Set();
+
+function trackGlobalTimer(original, repeat) {
+    const tracked = function (...args) {
+        const [callback, delay, ...params] = args;
+        if (typeof callback !== 'function') {
+            return original.apply(this, args);
+        }
+        const timer = original.call(this, function (...values) {
+            if (!pendingTimers.has(timer)) return;
+            if (!repeat) pendingTimers.delete(timer);
+            return callback.apply(this, values);
+        }, delay, ...params);
+        pendingTimers.add(timer);
+        return timer;
+    };
+    if (original[util.promisify.custom]) {
+        Object.defineProperty(tracked, util.promisify.custom, {
+            value: original[util.promisify.custom], configurable: true
+        });
+    }
+    return tracked;
+}
+global.setTimeout = trackGlobalTimer(nodeTimers.setTimeout, false);
+global.setInterval = trackGlobalTimer(nodeTimers.setInterval, true);
+global.clearTimeout = function (timer) {
+    pendingTimers.delete(timer);
+    return nodeTimers.clearTimeout(timer);
 };
-domWindow.document.addEventListener = function (type, listener, options) {
-    trackedListeners.push([domWindow.document, type, listener, options]);
-    return originalDocumentAddEventListener(type, listener, options);
+global.clearInterval = function (timer) {
+    pendingTimers.delete(timer);
+    return nodeTimers.clearInterval(timer);
+};
+
+for (const [name, repeat] of [['setTimeout', false], ['setInterval', true]]) {
+    // Names are the fixed timer functions listed above.
+    // eslint-disable-next-line security/detect-object-injection
+    const original = domWindow[name];
+    // eslint-disable-next-line security/detect-object-injection
+    domWindow[name] = function (callback, ...args) {
+        if (typeof callback !== 'function') {
+            return original.call(this, callback, ...args);
+        }
+        const timer = original.call(this, function (...values) {
+            if (!repeat) pendingWindowTimers.delete(timer);
+            return callback.apply(this, values);
+        }, ...args);
+        pendingWindowTimers.add(timer);
+        return timer;
+    };
+}
+
+function cancelPendingTimers() {
+    for (const timer of pendingTimers) nodeTimers.clearTimeout(timer);
+    pendingTimers.clear();
+    for (const timer of pendingWindowTimers) domWindow.clearTimeout(timer);
+    pendingWindowTimers.clear();
+}
+
+const browserSnapshots = [
+    domWindow,
+    domWindow.document,
+    domWindow.navigator,
+    domWindow.URL
+].map(snapshotProperties);
+
+const eventHandlerKeys = Object.getOwnPropertyNames(domWindow)
+    .filter(key => /^on[a-z]+$/.test(key));
+const originalFetch = Object.getOwnPropertyDescriptor(global, 'fetch');
+
+let stubRecords = [];
+
+function restoreStub(record) {
+    if (!record.active) return;
+    record.active = false;
+    restoreProperty(record.target, record.property, record.descriptor);
+}
+
+function restoreStubs() {
+    for (const record of stubRecords.reverse()) {
+        restoreStub(record);
+    }
+    stubRecords = [];
+}
+
+// Replaces a property until the returned function or cleanup() restores it.
+exports.stub = function (target, property, value) {
+    let record = stubRecords.find(entry =>
+        entry.active && entry.target === target && entry.property === property
+    );
+    if (!record) {
+        record = {
+            target,
+            property,
+            descriptor: Object.getOwnPropertyDescriptor(target, property),
+            active: true
+        };
+        stubRecords.push(record);
+    }
+    Object.defineProperty(target, property, {
+        value,
+        configurable: true,
+        writable: true,
+        enumerable: record.descriptor ? record.descriptor.enumerable : true
+    });
+    return function () {
+        restoreStub(record);
+    };
+};
+
+// Installs the crypto implementation and binary-safe base64 helpers used by encryption tests.
+exports.enableCrypto = function () {
+    exports.stub(domWindow, 'crypto', new global.WebCrypto());
+    exports.stub(global, 'atob', exports.atob);
+    exports.stub(global, 'btoa', exports.btoa);
 };
 
 function syncDomGlobals() {
@@ -58,26 +230,29 @@ function loadBootstrap() {
 // Reloading privatebin.js and bootstrap is necessary because modules close over
 // DOM element references in their init() methods and register document listeners.
 global.cleanup = function (html = '', options = {}) {
-    for (const [target, type, listener, optionsOrCapture] of trackedListeners) {
-        target.removeEventListener(type, listener, optionsOrCapture);
-    }
-    trackedListeners = [];
+    cancelPendingTimers();
+    restoreStubs();
+    removeListeners();
 
-    if (initialCryptoDescriptor) {
-        Object.defineProperty(domWindow, 'crypto', initialCryptoDescriptor);
-    }
-    if (initialCreateObjectUrlDescriptor) {
-        Object.defineProperty(domWindow.URL, 'createObjectURL', initialCreateObjectUrlDescriptor);
-    } else {
-        delete domWindow.URL.createObjectURL;
-    }
-    for (const key of Object.keys(Object.getOwnPropertyDescriptors(domWindow.navigator))) {
-        // key comes from own property descriptors on navigator.
-        // eslint-disable-next-line security/detect-object-injection
-        delete domWindow.navigator[key];
-    }
     dom.cookieJar.removeAllCookiesSync();
     dom.reconfigure({ url: (options && options.url) || 'about:blank' });
+    for (const snapshot of browserSnapshots) {
+        restoreSnapshot(snapshot);
+    }
+    for (const key of eventHandlerKeys) {
+        // Keys come from the browser window created by jsdom.
+        // eslint-disable-next-line security/detect-object-injection
+        if (domWindow[key] !== null) domWindow[key] = null;
+        // eslint-disable-next-line security/detect-object-injection
+        if (domWindow.document[key]) domWindow.document[key] = null;
+    }
+    restoreProperty(global, 'fetch', originalFetch);
+    for (const [key, descriptor] of Object.entries(originalConsole)) {
+        if (descriptor.configurable) {
+            restoreProperty(global.console, key, descriptor);
+        }
+    }
+
     if (options && typeof options.userAgent === 'string') {
         Object.defineProperty(domWindow.navigator, 'userAgent', {
             value: options.userAgent,
@@ -85,7 +260,11 @@ global.cleanup = function (html = '', options = {}) {
         });
     }
 
-    domWindow.document.documentElement.innerHTML = html || defaultDomHtml;
+    const root = domWindow.document.documentElement;
+    for (const attribute of Array.from(root.attributes)) {
+        root.removeAttribute(attribute.name);
+    }
+    root.innerHTML = html || defaultDomHtml;
     syncDomGlobals();
     loadBootstrap();
     delete require.cache[require.resolve('./privatebin')];
@@ -111,6 +290,16 @@ global.Legacy = require('./legacy').Legacy;
 loadBootstrap();
 require('./privatebin');
 global.PrivateBin = window.PrivateBin;
+
+// Remember only the globals installed by the test environment for final teardown.
+const installedGlobals = new Set([...domKeys, 'document', 'window']);
+for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(global))) {
+    const original = Object.getOwnPropertyDescriptor(originalHostGlobals, key);
+    if (!sameDescriptor(original ? original.value : undefined, descriptor)) {
+        installedGlobals.add(key);
+    }
+}
+installedGlobals.add('fetch');
 
 // internal variables
 var a2zString    = ['a','b','c','d','e','f','g','h','i','j','k','l','m',
@@ -220,8 +409,7 @@ exports.urlToString = function (url) {
 };
 
 exports.enableClipboard = function () {
-    // @ts-ignore
-    navigator.clipboard = (function () {
+    exports.stub(navigator, 'clipboard', (function () {
         let savedText = "";
 
         async function writeText(text) {
@@ -236,5 +424,35 @@ exports.enableClipboard = function () {
             writeText,
             readText,
         };
-    })();
+    })());
+};
+
+let domClosed = false;
+// Close the browser environment and restore Node's original globals.
+exports.teardownDom = function () {
+    if (domClosed) return;
+    domClosed = true;
+    cancelPendingTimers();
+    restoreStubs();
+    removeListeners();
+    domWindow.close();
+
+    const original = new Map(Object.entries(originalHostGlobals));
+    for (const key of installedGlobals) {
+        restoreProperty(global, key, original.get(key));
+    }
+    for (const [key, descriptor] of Object.entries(originalConsole)) {
+        if (descriptor.configurable) {
+            restoreProperty(global.console, key, descriptor);
+        }
+    }
+};
+
+exports.mochaHooks = {
+    afterEach() {
+        if (!domClosed) global.cleanup();
+    },
+    afterAll() {
+        exports.teardownDom();
+    }
 };
