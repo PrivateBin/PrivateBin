@@ -1,5 +1,5 @@
 'use strict';
-require('../common');
+const common = require('../common');
 const fc = require('fast-check');
 
 describe('Prompt', function () {
@@ -51,8 +51,7 @@ describe('Prompt', function () {
                     PrivateBin.Prompt.requestPassword();
 
                     // mock request response
-                    const originalFetch = globalThis.fetch;
-                    globalThis.fetch = function (url) {
+                    common.stub(globalThis, 'fetch', function (url) {
                         assert.strictEqual(url, 'ftp://example.com/?pasteid=0000000000000000');
                         return Promise.resolve({
                             ok: true,
@@ -62,7 +61,7 @@ describe('Prompt', function () {
                                 return Promise.resolve({});
                             }
                         });
-                    };
+                    });
 
                     // Simulate user input
                     const passwordInput = document.getElementById('passworddecrypt');
@@ -76,7 +75,6 @@ describe('Prompt', function () {
 
                     // Verify that getPassword returns the submitted password
                     const result = PrivateBin.Prompt.getPassword();
-                    globalThis.fetch = originalFetch;
                     clean();
                     return result === password;
                 }
@@ -106,8 +104,7 @@ describe('Prompt', function () {
             modal.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
             assert.ok(modal.classList.contains('show'), 'password dialog can not be closed with Escape');
 
-            const originalFetch = globalThis.fetch;
-            globalThis.fetch = function () {
+            common.stub(globalThis, 'fetch', function () {
                 return Promise.resolve({
                     ok: true,
                     status: 200,
@@ -116,7 +113,7 @@ describe('Prompt', function () {
                         return Promise.resolve({});
                     }
                 });
-            };
+            });
             try {
                 document.getElementById('passworddecrypt').value = 'secret';
                 document.getElementById('passwordform').dispatchEvent(
@@ -125,7 +122,6 @@ describe('Prompt', function () {
                 assert.ok(!modal.classList.contains('show'), 'password dialog is hidden after submitting');
                 assert.strictEqual(PrivateBin.Prompt.getPassword(), 'secret');
             } finally {
-                globalThis.fetch = originalFetch;
                 clean();
             }
         });

@@ -28,14 +28,7 @@ describe('ServerInteraction', function () {
                     // pause to let async functions conclude
                     await new Promise(resolve => setTimeout(resolve, 300));
                     let clean = globalThis.cleanup();
-                    Object.defineProperty(window, 'crypto', {
-                        value: new WebCrypto(),
-                        configurable: true,
-                        enumerable: true,
-                        writable: false
-                    });
-                    global.atob = common.atob;
-                    global.btoa = common.btoa;
+                    common.enableCrypto();
                     message = message.trim();
 
                     PrivateBin.ServerInteraction.prepare();

@@ -20,14 +20,7 @@ describe('CryptTool', function () {
                     const clean = globalThis.cleanup();
                     // ensure zlib is getting loaded
                     PrivateBin.Controller.initZlib();
-                    Object.defineProperty(window, 'crypto', {
-                        value: new WebCrypto(),
-                        configurable: true,
-                        enumerable: true,
-                        writable: false
-                    });
-                    global.atob = common.atob;
-                    global.btoa = common.btoa;
+                    common.enableCrypto();
                     message = message.trim();
                     const cipherMessage = await PrivateBin.CryptTool.cipher(
                             key, password, message, []
@@ -55,14 +48,7 @@ describe('CryptTool', function () {
                 const clean = globalThis.cleanup();
                 // ensure zlib is getting loaded
                 PrivateBin.Controller.initZlib();
-                Object.defineProperty(window, 'crypto', {
-                    value: new WebCrypto(),
-                    configurable: true,
-                    enumerable: true,
-                    writable: false
-                });
-                global.atob = common.atob;
-                global.btoa = common.btoa;
+                common.enableCrypto();
 
                 const paste = await PrivateBin.CryptTool.decipher(
                     atob('GXPVE/FVL2HbR0eT7R4D8syaBDYwENIgU9N//0d+j74='),
@@ -98,14 +84,7 @@ describe('CryptTool', function () {
                 const clean = globalThis.cleanup();
                 // ensure zlib is getting loaded
                 PrivateBin.Controller.initZlib();
-                Object.defineProperty(window, 'crypto', {
-                    value: new WebCrypto(),
-                    configurable: true,
-                    enumerable: true,
-                    writable: false
-                });
-                global.atob = common.atob;
-                global.btoa = common.btoa;
+                common.enableCrypto();
 
                 const paste = await PrivateBin.CryptTool.decipher(
                     atob('RHK8Y2QURMzoDQrbJ5NaAGr3KhIxjepX3fXwXyXQWY0='),
@@ -137,14 +116,7 @@ describe('CryptTool', function () {
                 const clean = globalThis.cleanup();
                 // ensure zlib is getting loaded
                 PrivateBin.Controller.initZlib();
-                Object.defineProperty(window, 'crypto', {
-                    value: new WebCrypto(),
-                    configurable: true,
-                    enumerable: true,
-                    writable: false
-                });
-                global.atob = common.atob;
-                global.btoa = common.btoa;
+                common.enableCrypto();
 
                 const paste = await PrivateBin.CryptTool.decipher(
                     atob('BgdCS8FLXvEFnQPwkAE93b0urmkaTShdw1Tr5c350Uo='),
@@ -182,14 +154,7 @@ describe('CryptTool', function () {
                 const clean = globalThis.cleanup();
                 // ensure zlib is getting loaded
                 PrivateBin.Controller.initZlib();
-                Object.defineProperty(window, 'crypto', {
-                    value: new WebCrypto(),
-                    configurable: true,
-                    enumerable: true,
-                    writable: false
-                });
-                global.atob = common.atob;
-                global.btoa = common.btoa;
+                common.enableCrypto();
 
                 const paste = await PrivateBin.CryptTool.decipher(
                     atob('58THB9UKSts178TIRMfG1l+SikJC92wqO+zu6RSbzOk='),
@@ -222,12 +187,7 @@ describe('CryptTool', function () {
         it('does not truncate messages', async function () {
             const message = fs.readFileSync('test/compression-sample.txt', 'ascii').trim(),
                 clean = globalThis.cleanup();
-            Object.defineProperty(window, 'crypto', {
-                value: new WebCrypto(),
-                configurable: true,
-                enumerable: true,
-                writable: false
-            });
+            common.stub(window, 'crypto', new WebCrypto());
             // ensure zlib is getting loaded
             PrivateBin.Controller.initZlib();
             global.atob = common.atob;
@@ -247,12 +207,7 @@ describe('CryptTool', function () {
 
         it('authenticates the document and parent IDs of comments', async function () {
             const clean = globalThis.cleanup();
-            Object.defineProperty(window, 'crypto', {
-                value: new WebCrypto(),
-                configurable: true,
-                enumerable: true,
-                writable: false
-            });
+            common.stub(window, 'crypto', new WebCrypto());
             // ensure zlib is getting loaded
             PrivateBin.Controller.initZlib();
             global.atob = common.atob;
@@ -304,14 +259,7 @@ conseq_or_bottom inv (interp (nth_iterate sBody n) (MemElem mem))
                     const clean = globalThis.cleanup();
                     // ensure zlib is getting loaded
                     PrivateBin.Controller.initZlib();
-                    Object.defineProperty(window, 'crypto', {
-                        value: new WebCrypto(),
-                        configurable: true,
-                        enumerable: true,
-                        writable: false
-                    });
-                    global.atob = common.atob;
-                    global.btoa = common.btoa;
+                    common.enableCrypto();
                     const cipherMessage = await PrivateBin.CryptTool.cipher(
                             key, password, message, []
                         ),
@@ -335,14 +283,7 @@ conseq_or_bottom inv (interp (nth_iterate sBody n) (MemElem mem))
                     const clean = globalThis.cleanup();
                     // ensure zlib is getting loaded
                     PrivateBin.Controller.initZlib();
-                    Object.defineProperty(window, 'crypto', {
-                        value: new WebCrypto(),
-                        configurable: true,
-                        enumerable: true,
-                        writable: false
-                    });
-                    global.atob = common.atob;
-                    global.btoa = common.btoa;
+                    common.enableCrypto();
                     const key = PrivateBin.CryptTool.getSymmetricKey(),
                         cipherMessage = await PrivateBin.CryptTool.cipher(
                             key, password, message, []
@@ -369,14 +310,7 @@ conseq_or_bottom inv (interp (nth_iterate sBody n) (MemElem mem))
                 const clean = globalThis.cleanup();
                 // ensure zlib is getting loaded
                 PrivateBin.Controller.initZlib();
-                Object.defineProperty(window, 'crypto', {
-                    value: new WebCrypto(),
-                    configurable: true,
-                    enumerable: true,
-                    writable: false
-                });
-                global.atob = common.atob;
-                global.btoa = common.btoa;
+                common.enableCrypto();
                 const key = PrivateBin.CryptTool.getSymmetricKey(),
                     cipherMessage = await PrivateBin.CryptTool.cipher(
                         key, password, 'secret', []
@@ -405,12 +339,7 @@ conseq_or_bottom inv (interp (nth_iterate sBody n) (MemElem mem))
                 fc.integer(),
                 function() {
                     const clean = globalThis.cleanup();
-                    Object.defineProperty(window, 'crypto', {
-                        value: new WebCrypto(),
-                        configurable: true,
-                        enumerable: true,
-                        writable: false
-                    });
+                    common.stub(window, 'crypto', new WebCrypto());
                     const key = PrivateBin.CryptTool.getSymmetricKey(),
                         result = (key !== '' && keys.indexOf(key) === -1);
                     keys.push(key);

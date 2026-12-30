@@ -1,5 +1,5 @@
 'use strict';
-require('../common');
+const common = require('../common');
 const fc = require('fast-check');
 
 function query(selector) {
@@ -43,14 +43,13 @@ function buildEmailDom(withShortUrl) {
  * @returns {{getUrl: function, getCount: function, reset: function, restore: function}}
  */
 function mockWindowOpen() {
-    const originalOpen = window.open;
     let openedUrl = null,
         openedCount = 0;
-    window.open = function (url) {
+    const restore = common.stub(window, 'open', function (url) {
         openedUrl = url;
         ++openedCount;
         return {};
-    };
+    });
     return {
         getUrl: () => openedUrl,
         getCount: () => openedCount,
@@ -58,9 +57,7 @@ function mockWindowOpen() {
             openedUrl = null;
             openedCount = 0;
         },
-        restore: () => {
-            window.open = originalOpen;
-        }
+        restore: restore
     };
 }
 
@@ -315,10 +312,9 @@ describe('TopNav', function () {
             const modal = query('#emailconfirmmodal');
 
             const errors = [];
-            const consoleError = console.error;
-            console.error = function (...args) {
+            const restoreConsole = common.stub(console, 'error', function (...args) {
                 errors.push(args.join(' '));
-            };
+            });
             try {
                 for (const timezone of ['current', 'utc']) {
                     query('#emaillink').click();
@@ -331,7 +327,7 @@ describe('TopNav', function () {
                     windowOpen.reset();
                 }
             } finally {
-                console.error = consoleError;
+                restoreConsole();
             }
             assert.deepStrictEqual(errors, [], 'reusing the modal logs no errors');
         });
@@ -755,10 +751,9 @@ describe('TopNav', function () {
                     '</li></ul></li></ul></div></nav>';
                 PrivateBin.TopNav.init();
                 const errors = [];
-                const consoleError = console.error;
-                console.error = function (...args) {
+                const restoreConsole = common.stub(console, 'error', function (...args) {
                     errors.push(args.join(' '));
-                };
+                });
                 try {
                     PrivateBin.TopNav.highlightFileupload();
                     assert.strictEqual(query('.dropdown-toggle').getAttribute('aria-expanded'), 'true');
@@ -775,7 +770,7 @@ describe('TopNav', function () {
                     PrivateBin.TopNav.highlightFileupload();
                     assert.ok(query('.dropdown-menu').classList.contains('show'), 'dropdown is open again');
                 } finally {
-                    console.error = consoleError;
+                    restoreConsole();
                 }
                 assert.deepStrictEqual(errors, []);
             }
