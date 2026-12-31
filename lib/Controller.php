@@ -190,7 +190,7 @@ class Controller
     private function _init()
     {
         $this->_model = new Model($this->_conf);
-        $this->_request = new Request;
+        $this->_request = new Request($this->_conf->getKey('sizelimit'));
         $this->_urlBase = $this->_request->getRequestUri();
 
         $this->_setDefaultLanguage();
