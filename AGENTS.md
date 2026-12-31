@@ -94,7 +94,7 @@ Review `.github/workflows/` (`tests.yml`, `eslint.yml`, `sri.yml`, `codeql-analy
 
 ## PR, Commit & Changelog Rules
 
-- **Commit messages:** Conventional Commits style (`feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`) is recommended. Keep the subject line focused on **what** changed, and use concise bullet points in the body for **why** and **how** it changes (for initial TDD test commits, explain what currently fails and is expected to pass later). Good commit bodies serve directly as the starting point for the PR description.
+- **Commit messages:** Conventional Commits style (`feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`) is recommended. Keep the subject line focused on **what** changed, and use concise `-` bullets in the body for **why** and **how** it changes (for initial TDD test commits, explain what currently fails and is expected to pass later). Good commit bodies serve directly as the starting point for the PR description.
 - **PR template:** Always use `.github/PULL_REQUEST_TEMPLATE.md`, including the AI/LLM disclosure section.
 - **Concise PR descriptions:** No walls of text or AI-generated architecture essays. Start with a short pitch of **why** the change is needed and what problem it solves, followed by a brief bullet list of changes. Put screenshots at the bottom or as attachments (required for visible UI changes).
 - **Human verification:** Every change must be read, understood, and manually verified by the submitting contributor before opening a PR.
