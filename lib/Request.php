@@ -106,8 +106,11 @@ class Request
      * Constructor
      *
      * @access public
+     * @param  ?int $sizelimit maximum request body size in bytes, when given
+     *                         the body is read and decoded only up to this
+     *                         limit, oversized bodies are not decoded
      */
-    public function __construct()
+    public function __construct(?int $sizelimit = null)
     {
         // decide if we are in JSON API or HTML context
         $this->_isJsonApi = $this->_detectJsonRequest();
@@ -119,9 +122,31 @@ class Request
             case 'POST':
                 // it might be a creation or a deletion, the latter is detected below
                 $this->_operation = 'create';
+                if ($sizelimit !== null) {
+                    // read at most one byte more than the limit, so that
+                    // bodies over the limit can be detected without reading
+                    // the whole body into memory, and chunked bodies are
+                    // handled without trusting a Content-Length header
+                    $stream = fopen(self::$_inputStream, 'rb');
+                    $data = '';
+                    if ($stream !== false) {
+                        $data = (string) fread($stream, $sizelimit + 1);
+                        fclose($stream);
+                    }
+                } else {
+                    $data = (string) file_get_contents(self::$_inputStream);
+                }
+                $this->_bodyLength = strlen($data);
+                if ($sizelimit !== null && $this->_bodyLength > $sizelimit) {
+                    // do not decode an oversized body, getData() rejects it
+                    // with a size error, but a DELETE request is unambiguous,
+                    // so it still routes to delete
+                    if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+                        $this->_operation = 'delete';
+                    }
+                    break;
+                }
                 try {
-                    $data = file_get_contents(self::$_inputStream);
-                    $this->_bodyLength = strlen($data);
                     $this->_params = Json::decode($data);
                     // a valid JSON scalar (number, bool or string) decodes
                     // without error, but is not a usable set of parameters

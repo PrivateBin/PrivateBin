@@ -169,6 +169,70 @@ class RequestTest extends TestCase
         $this->assertEquals('bar', $request->getParam('deletetoken'));
     }
 
+    public function testApiCreateOverSizelimitSkipsDecoding()
+    {
+        $this->reset();
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'JSONHttpRequest';
+        $file = Helper::createTempFile();
+        file_put_contents($file, '{"ct":"foo","padding":"' . str_repeat('x', 100) . '"}');
+        Request::setInputStream($file);
+        $request = new Request(10);
+        unlink($file);
+        $this->assertTrue($request->isJsonApiCall(), 'is JSON API call');
+        $this->assertEquals('create', $request->getOperation());
+        $this->assertEquals('', $request->getParam('ct'), 'oversized body is not decoded');
+    }
+
+    public function testApiCreateExactlyAtSizelimit()
+    {
+        $this->reset();
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'JSONHttpRequest';
+        $file = Helper::createTempFile();
+        file_put_contents($file, '{"ct":"foo"}');
+        Request::setInputStream($file);
+        $request = new Request(12);
+        unlink($file);
+        $this->assertEquals('create', $request->getOperation());
+        $this->assertEquals('foo', $request->getParam('ct'), 'body at the sizelimit is decoded');
+    }
+
+    public function testApiDeleteOverSizelimit()
+    {
+        $this->reset();
+        $_SERVER['REQUEST_METHOD'] = 'DELETE';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'JSONHttpRequest';
+        $file = Helper::createTempFile();
+        file_put_contents($file, '{"deletetoken":"' . str_repeat('x', 100) . '"}');
+        Request::setInputStream($file);
+        $request = new Request(10);
+        unlink($file);
+        $this->assertTrue($request->isJsonApiCall(), 'is JSON API call');
+        // the DELETE method is unambiguous, so the request still routes to
+        // delete even though the oversized body is not decoded
+        $this->assertEquals('delete', $request->getOperation());
+        $this->assertEquals('', $request->getParam('deletetoken'), 'oversized body is not decoded');
+    }
+
+    public function testApiDeleteWithinSizelimit()
+    {
+        $this->reset();
+        $id = Helper::getRandomId();
+        $_SERVER['REQUEST_METHOD'] = 'DELETE';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'JSONHttpRequest';
+        $_SERVER['QUERY_STRING'] = $id;
+        $_GET = [$id => ''];
+        $file = Helper::createTempFile();
+        file_put_contents($file, '{"deletetoken":"bar"}');
+        Request::setInputStream($file);
+        $request = new Request(10485760);
+        unlink($file);
+        $this->assertEquals('delete', $request->getOperation());
+        $this->assertEquals($id, $request->getParam('pasteid'));
+        $this->assertEquals('bar', $request->getParam('deletetoken'));
+    }
+
     public function testPostGarbage()
     {
         $this->reset();

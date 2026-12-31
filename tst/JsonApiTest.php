@@ -175,6 +175,32 @@ class JsonApiTest extends TestCase
     /**
      * @runInSeparateProcess
      */
+    public function testDeleteOverSizelimit()
+    {
+        $options = parse_ini_file(CONF, true);
+        $options['main']['sizelimit'] = 10;
+        Helper::createIniFile(CONF, $options);
+        $data = Helper::getPaste();
+        $this->_model->create(Helper::getPasteId(), $data);
+        $file = Helper::createTempFile();
+        file_put_contents($file, '{"deletetoken":"' . str_repeat('x', 100) . '"}');
+        Request::setInputStream($file);
+        $_SERVER['REMOTE_ADDR'] = '::1';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'JSONHttpRequest';
+        $_SERVER['REQUEST_METHOD'] = 'DELETE';
+        ob_start();
+        new Controller;
+        $content = ob_get_contents();
+        ob_end_clean();
+        unlink($file);
+        $response = json_decode($content, true);
+        $this->assertEquals(1, $response['status'], 'outputs error status');
+        $this->assertTrue($this->_model->exists(Helper::getPasteId()), 'paste not deleted');
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
     public function testRead()
     {
         $paste = Helper::getPaste();
