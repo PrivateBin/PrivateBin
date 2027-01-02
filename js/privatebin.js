@@ -3987,6 +3987,33 @@ window.PrivateBin = (function () {
         }
 
         /**
+         * preselect options given in the URL, i.e. ?burn=true&exp=1day
+         *
+         * Values that aren't offered on this instance are ignored.
+         *
+         * @name   TopNav.applyUrlPresets
+         * @private
+         * @function
+         */
+        function applyUrlPresets() {
+            const params = new URL(window.location).searchParams;
+
+            const burn = params.get('burn');
+            if (burnAfterReading && (burn === 'true' || burn === 'false')) {
+                burnAfterReading.checked = burn === 'true';
+            }
+
+            const expire = params.get('exp');
+            const expirationSelect = document.getElementById('pasteExpiration');
+            if (
+                expirationSelect &&
+                Array.from(expirationSelect.options).some(option => option.value === expire)
+            ) {
+                expirationSelect.value = expire;
+            }
+        }
+
+        /**
          * Clear the password input in the top navigation
          *
          * @name TopNav.clearPasswordInput
@@ -4946,6 +4973,7 @@ window.PrivateBin = (function () {
             emailConfirmDocument = null;
 
             bindEvents();
+            applyUrlPresets();
 
             // initiate default state of checkboxes
             changeBurnAfterReading();

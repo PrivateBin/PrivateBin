@@ -6,6 +6,7 @@
 * ADDED: Optional `modern` template based on the Bootstrap 5 one, use configuration `template = "modern"` to switch to it
 * ADDED: Configuration section `[template_options]` for settings of the selected template, used by the `modern` template for its logo, accent color and an additional stylesheet
 * ADDED: Translations for Vietnamese
+* ADDED: Links can preselect burn after reading and the expiration of a new document, i.e. `?burn=true&exp=1day`, using the keys in `[expire_options]` (#1453)
 * CHANGED: Upgrading libraries to: zlib 1.4.0
 * CHANGED: Removed the Bootstrap 3 leftovers: its stylesheets, glyphicon fonts, unused icons and the mapping of `bootstrap-*` template names to the removed `bootstrap` template, which now fail with a "Template not found" error instead of rendering a page with missing JavaScript dependencies. Set `template = "bootstrap5"` in `cfg/conf.php`, or upgrade custom templates to Bootstrap 5.
 * CHANGED: The JavaScript requires Bootstrap 5, which it now only uses via `UiHelper`, instead of checking for it in various places

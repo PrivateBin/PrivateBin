@@ -1069,6 +1069,69 @@ describe('TopNav', function () {
         );
     });
 
+    describe('presets from URL parameters', function () {
+        beforeEach(function () {
+            cleanup();
+        });
+
+        after(function () {
+            cleanup();
+        });
+
+        function initWithQuery(search, burnSelected = false, discussionSelected = false) {
+            cleanup(
+                '<body><ul><li id="burnafterreadingoption"><input type="checkbox" ' +
+                'id="burnafterreading"' + (burnSelected ? ' checked="checked"' : '') + ' /></li>' +
+                '<li id="opendiscussionoption"><input type="checkbox" ' +
+                'id="opendiscussion"' + (discussionSelected ? ' checked="checked"' : '') + ' /></li></ul>' +
+                '<select id="pasteExpiration"><option value="5min">5 minutes</option>' +
+                '<option value="1week" selected="selected">1 week</option>' +
+                '<option value="never">Never</option></select></body>',
+                {url: 'https://privatebin.example/' + search}
+            );
+            PrivateBin.TopNav.init();
+        }
+
+        it('selects burn after reading and the expiration', function () {
+            initWithQuery('?burn=true&exp=5min');
+            assert.strictEqual(PrivateBin.TopNav.getBurnAfterReading(), true);
+            assert.strictEqual(PrivateBin.TopNav.getExpiration(), '5min');
+            assert.strictEqual(query('#pasteExpiration').value, '5min');
+        });
+
+        it('keeps the presets when the inputs are reset', function () {
+            initWithQuery('?burn=true&exp=never');
+            query('#burnafterreading').checked = false;
+            PrivateBin.TopNav.resetInput();
+            assert.strictEqual(PrivateBin.TopNav.getBurnAfterReading(), true);
+            assert.strictEqual(PrivateBin.TopNav.getExpiration(), 'never');
+        });
+
+        it('can unselect burn after reading', function () {
+            initWithQuery('?burn=false', true);
+            assert.strictEqual(PrivateBin.TopNav.getBurnAfterReading(), false);
+            assert.strictEqual(PrivateBin.TopNav.getExpiration(), '1week');
+        });
+
+        it('unselects the discussion when burn after reading is preset', function () {
+            initWithQuery('?burn=true', false, true);
+            assert.strictEqual(PrivateBin.TopNav.getBurnAfterReading(), true);
+            assert.strictEqual(PrivateBin.TopNav.getOpenDiscussion(), false);
+        });
+
+        it('ignores unknown values', function () {
+            initWithQuery('?burn=maybe&exp=2wk', true);
+            assert.strictEqual(PrivateBin.TopNav.getBurnAfterReading(), true);
+            assert.strictEqual(PrivateBin.TopNav.getExpiration(), '1week');
+            assert.strictEqual(query('#pasteExpiration').value, '1week');
+        });
+
+        it('tolerates missing inputs', function () {
+            cleanup('<body></body>', {url: 'https://privatebin.example/?burn=true&exp=5min'});
+            assert.doesNotThrow(() => PrivateBin.TopNav.init());
+        });
+    });
+
     describe('setFormat', function () {
         before(function () {
             cleanup();
